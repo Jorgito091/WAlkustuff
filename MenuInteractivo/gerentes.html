@@ -1,4127 +1,1523 @@
 <!DOCTYPE html>
-
-
-
 <html lang="es">
-
-
-
 <head>
-
-
-
     <meta charset="UTF-8">
-
-
-
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-
-
     <title>Accesos</title>
 
-
-
-
-
-
-
     <link rel="preconnect" href="https://fonts.googleapis.com">
-
-
-
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
-
-
-    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
-
-
-
-
-
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Press+Start+2P&display=swap" rel="stylesheet">
 
     <style>
-
-
-
         /*
-
-
-
          * Dirección visual: panel dividido, grises fríos y un solo acento.
-
-
-
          * - Izquierda: rectángulo gris frío (#ECEEF2) con triangulación sutil en el espacio libre.
-
-
-
          * - Derecha: índice de accesos sobre un blanco frío (#F6F7F9), no blanco puro,
-
-
-
          *   para dar profundidad sin romper la paleta.
-
-
-
          * - Tinta índigo #35364C para texto y estado oscuro; acento índigo/lavanda como detalle.
-
-
-
          * - El rojo queda reservado solo para errores.
-
-
-
          */
-
-
-
         :root {
-
-
-
             --left: #ECEEF2;
-
-
-
             --right: #F6F7F9;
-
-
-
             --line: #B6B6B6;
-
-
-
             --ink: #35364C;
-
-
-
             --ink-soft: #565D6B;
-
-
-
             --accent: #4B4FA8;
-
-
-
             --accent-tint: #B4B8FF;
-
-
-
             --danger: #B3261E;
-
-
-
             --error-bg: #FBE9E7;
-
-
-
             --sans: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
-
-
-
-
-
-
             /* Variables del mago */
-
-
-
             --wiz-primary: #3f64ce;
-
-
-
             --wiz-skin: #f1c5b4;
-
-
-
             --wiz-bg: #ffffff;
-
-
-
         }
-
-
-
-
-
-
 
         * { box-sizing: border-box; }
-
-
-
         html, body { margin: 0; }
-
-
-
         body {
-
-
-
             min-height: 100vh;
-
-
-
             background: var(--right);
-
-
-
             color: var(--ink);
-
-
-
             font-family: var(--sans);
-
-
-
             -webkit-font-smoothing: antialiased;
-
-
-
         }
-
-
-
-
-
-
 
         .shell {
-
-
-
             display: grid;
-
-
-
             grid-template-columns: minmax(240px, 300px) 1fr;
-
-
-
             min-height: 100vh;
-
-
-
         }
-
-
-
-
-
-
 
         /* ---------- Panel izquierdo triangulado ---------- */
-
-
-
         .side {
-
-
-
             position: relative;
-
-
-
             display: flex;
-
-
-
             flex-direction: column;
-
-
-
             justify-content: space-between;
-
-
-
             gap: 32px;
-
-
-
             padding: 40px 32px;
-
-
-
             overflow: hidden;
-
-
-
             background: var(--left);
-
-
-
             border-right: 1px solid var(--line);
-
-
-
             animation: rise .5s ease-out both;
-
-
-
         }
-
-
-
-
-
-
 
         .side-triangles {
-
-
-
             position: absolute;
-
-
-
             inset: 0;
-
-
-
             z-index: 0;
-
-
-
             pointer-events: none;
-
-
-
         }
-
-
-
         .side-triangles svg {
-
-
-
             display: block;
-
-
-
             width: 100%;
-
-
-
             height: 100%;
-
-
-
         }
-
-
-
-
-
-
 
         .side-header,
-
-
-
         .date {
-
-
-
             position: relative;
-
-
-
             z-index: 1;
-
-
-
         }
-
-
-
-
-
-
 
         .greeting {
-
-
-
             margin: 0;
-
-
-
             font-size: clamp(28px, 7vw, 36px);
-
-
-
             line-height: 1.1;
-
-
-
             font-weight: 800;
-
-
-
             letter-spacing: -0.03em;
-
-
-
             overflow-wrap: anywhere;
-
-
-
         }
-
-
-
         .greeting .name { display: block; }
-
-
-
         .lead { margin: 16px 0 0; font-size: 16px; line-height: 1.5; color: var(--ink-soft); }
 
-
-
-
-
-
-
         .date {
-
-
-
             display: flex;
-
-
-
             align-items: baseline;
-
-
-
             gap: 10px;
-
-
-
             padding-top: 16px;
-
-
-
             border-top: 1px solid rgba(53, 54, 76, 0.2);
-
-
-
         }
-
-
-
         .date-day { font-size: 44px; line-height: 1; font-weight: 800; letter-spacing: -0.04em; }
-
-
-
         .date-rest { font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-soft); }
 
-
-
-
-
-
-
         /* ---------- Panel derecho ---------- */
-
-
-
         .main {
-
-
-
             display: flex;
-
-
-
             flex-direction: column;
-
-
-
             justify-content: center;
-
-
-
             gap: 16px;
-
-
-
             padding: 40px;
-
-
-
             background: var(--right);
-
-
-
             animation: rise .5s .08s ease-out both;
-
-
-
         }
-
-
-
         .index-label {
-
-
-
             margin: 0;
-
-
-
             font-size: 12px;
-
-
-
             font-weight: 700;
-
-
-
             letter-spacing: .14em;
-
-
-
             text-transform: uppercase;
-
-
-
             color: var(--ink-soft);
-
-
-
         }
-
-
-
         .index { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
-
-
-
         .index li { border-bottom: 1px solid var(--line); }
 
-
-
-
-
-
-
         .row {
-
-
-
             position: relative;
-
-
-
             display: grid;
-
-
-
             grid-template-columns: 28px 44px 1fr 44px;
-
-
-
             align-items: center;
-
-
-
             gap: 16px;
-
-
-
             width: 100%;
-
-
-
             padding: 24px 14px;
-
-
-
             overflow: hidden;
-
-
-
             background: transparent;
-
-
-
             border: 0;
-
-
-
             color: var(--ink);
-
-
-
             font: inherit;
-
-
-
             text-align: left;
-
-
-
             cursor: pointer;
-
-
-
             transition: background-color .2s ease, color .2s ease, opacity .2s ease;
-
-
-
         }
-
-
-
         .row:disabled { cursor: default; }
-
-
-
         .row:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
-
-
-
         .row:hover:not(:disabled),
-
-
-
         .row:focus-visible,
-
-
-
         .row.is-active { background: var(--ink); color: #fff; }
-
-
-
         .index.is-busy .row:not(.is-active) { opacity: .4; }
 
-
-
-
-
-
-
         .num { font-size: 14px; font-weight: 700; color: var(--accent); transition: color .2s ease; }
-
-
-
         .ico {
-
-
-
             display: grid;
-
-
-
             place-items: center;
-
-
-
             width: 44px;
-
-
-
             height: 44px;
-
-
-
             border-radius: 10px;
-
-
-
             background: var(--left);
-
-
-
             color: var(--ink);
-
-
-
             transition: background-color .2s ease, color .2s ease;
-
-
-
         }
-
-
-
         .label { display: block; font-size: 22px; line-height: 1.15; font-weight: 700; letter-spacing: -0.02em; }
-
-
-
         .hint { display: block; margin-top: 4px; font-size: 14px; line-height: 1.4; color: var(--ink-soft); transition: color .2s ease; }
 
-
-
-
-
-
-
         .go {
-
-
-
             display: grid;
-
-
-
             place-items: center;
-
-
-
             width: 44px;
-
-
-
             height: 44px;
-
-
-
             border: 1px solid var(--line);
-
-
-
             border-radius: 9999px;
-
-
-
             transition: background-color .2s ease, border-color .2s ease, color .2s ease;
-
-
-
         }
-
-
-
         .go svg { display: block; transition: transform .2s ease; }
 
-
-
-
-
-
-
         .row:hover:not(:disabled) .num, .row:focus-visible .num, .row.is-active .num { color: var(--accent-tint); }
-
-
-
         .row:hover:not(:disabled) .ico, .row:focus-visible .ico, .row.is-active .ico { background: rgba(255,255,255,.12); color: #fff; }
-
-
-
         .row:hover:not(:disabled) .hint, .row:focus-visible .hint, .row.is-active .hint { color: rgba(255,255,255,.78); }
-
-
-
         .row:hover:not(:disabled) .go, .row:focus-visible .go, .row.is-active .go { background: var(--accent-tint); border-color: var(--accent-tint); color: var(--ink); }
-
-
-
         .row:hover:not(:disabled) .go svg { transform: translateX(3px); }
 
-
-
-
-
-
-
         .go .spin { display: none; animation: spin .8s linear infinite; }
-
-
-
         .row.is-active .go .arrow { display: none; }
-
-
-
         .row.is-active .go .spin { display: block; }
 
-
-
-
-
-
-
         /* ---------- Error ---------- */
-
-
-
         .error {
-
-
-
             display: none;
-
-
-
             align-items: flex-start;
-
-
-
             gap: 12px;
-
-
-
             padding: 14px 16px;
-
-
-
             background: var(--error-bg);
-
-
-
             border: 1px solid var(--danger);
-
-
-
             border-radius: 10px;
-
-
-
             font-size: 14px;
-
-
-
             line-height: 1.5;
-
-
-
             font-weight: 600;
-
-
-
         }
-
-
-
         .error.is-visible { display: flex; }
-
-
-
         .error svg { flex: none; margin-top: 1px; color: var(--danger); }
 
-
-
-
-
-
-
         /* ==========================================================
-
-
-
            OVERLAY & ÓRBITA DE 5 CARRITOS ALREDEDOR DEL MAGO
-
-
-
            ========================================================== */
-
-
-
         .wizard-overlay {
-
-
-
             position: fixed;
-
-
-
             inset: 0;
-
-
-
             z-index: 999;
-
-
-
             display: flex;
-
-
-
             align-items: center;
-
-
-
             justify-content: center;
-
-
-
             flex-direction: column;
-
-
-
             overflow: hidden;
-
-
-
-            background: rgba(246, 247, 249, 0.96);
-
-
-
+            background: #ffffff;
             backdrop-filter: blur(6px);
-
-
-
             opacity: 0;
-
-
-
             visibility: hidden;
-
-
-
             transition: opacity .25s ease, visibility .25s ease;
-
-
-
         }
-
-
-
         .wizard-overlay.is-visible {
-
-
-
             opacity: 1;
-
-
-
             visibility: visible;
-
-
-
         }
-
-
-
-
-
-
 
         .wizard-overlay .scene {
-
-
-
             position: relative;
-
-
-
             display: flex;
-
-
-
             align-items: flex-end;
-
-
-
             justify-content: center;
-
-
-
             width: 460px;
-
-
-
             max-width: 96vw;
-
-
-
             height: 270px;
-
-
-
         }
-
-
-
-
-
-
 
         /* Carritos orbitando alrededor del mago */
-
-
-
         .wizard-overlay .orbit-car {
-
-
-
             position: absolute;
-
-
-
             top: 128px;
-
-
-
             left: 50%;
-
-
-
             width: 72px;
-
-
-
             height: 38px;
-
-
-
             margin-left: -36px;
-
-
-
             margin-top: -19px;
-
-
-
             pointer-events: none;
-
-
-
             will-change: transform;
-
-
-
             animation: orbit_around 8s linear infinite;
-
-
-
         }
-
-
-
-
-
-
 
         .wizard-overlay .orbit-car .car-float {
-
-
-
             width: 100%;
-
-
-
             height: 100%;
-
-
-
             animation: car_bob 1.6s ease-in-out infinite;
-
-
-
         }
-
-
-
-
-
-
 
         .wizard-overlay .orbit-car svg {
-
-
-
             width: 100%;
-
-
-
             height: 100%;
-
-
-
             overflow: visible;
-
-
-
             filter: drop-shadow(0 8px 10px rgba(53, 54, 76, 0.16));
-
-
-
         }
-
-
-
-
-
-
 
         /* 5 carritos repartidos cada 1.6s (8s / 5 = 1.6s) */
-
-
-
         .wizard-overlay .orbit-car.car-1 { animation-delay: 0s; }
-
-
-
         .wizard-overlay .orbit-car.car-2 { animation-delay: -1.6s; }
-
-
-
         .wizard-overlay .orbit-car.car-3 { animation-delay: -3.2s; }
-
-
-
         .wizard-overlay .orbit-car.car-4 { animation-delay: -4.8s; }
-
-
-
         .wizard-overlay .orbit-car.car-5 { animation-delay: -6.4s; }
 
-
-
-
-
-
-
         .wizard-overlay .orbit-car.car-1 .car-float { animation-delay: 0s; }
-
-
-
         .wizard-overlay .orbit-car.car-2 .car-float { animation-delay: -0.35s; }
-
-
-
         .wizard-overlay .orbit-car.car-3 .car-float { animation-delay: -0.7s; }
-
-
-
         .wizard-overlay .orbit-car.car-4 .car-float { animation-delay: -1.05s; }
-
-
-
         .wizard-overlay .orbit-car.car-5 .car-float { animation-delay: -1.4s; }
 
-
-
-
-
-
-
         /* Wizard CSS & Animations (z-index: 2 para quedar entre el frente y el fondo de la órbita) */
-
-
-
         .wizard-overlay .wizard {
-
-
-
             position: relative;
-
-
-
             width: 190px;
-
-
-
             height: 240px;
-
-
-
             z-index: 2;
-
-
-
         }
-
-
-
         .wizard-overlay .body {
-
-
-
             position: absolute;
-
-
-
             bottom: 0;
-
-
-
             left: 68px;
-
-
-
             height: 100px;
-
-
-
             width: 60px;
-
-
-
             background: var(--wiz-primary);
-
-
-
         }
-
-
-
         .wizard-overlay .body::after {
-
-
-
             content: "";
-
-
-
             position: absolute;
-
-
-
             bottom: 0;
-
-
-
             left: 20px;
-
-
-
             height: 100px;
-
-
-
             width: 60px;
-
-
-
             background: var(--wiz-primary);
-
-
-
             transform: skewX(14deg);
-
-
-
         }
-
-
-
-
-
-
 
         .wizard-overlay .right-arm {
-
-
-
             position: absolute;
-
-
-
             bottom: 74px;
-
-
-
             left: 110px;
-
-
-
             height: 44px;
-
-
-
             width: 90px;
-
-
-
             background: var(--wiz-primary);
-
-
-
             border-radius: 22px;
-
-
-
             transform-origin: 16px 22px;
-
-
-
             transform: rotate(12deg);
-
-
-
             animation: right_arm_conduct 2.4s ease-in-out infinite;
-
-
-
         }
-
-
-
         .wizard-overlay .right-arm .right-hand {
-
-
-
             position: absolute;
-
-
-
             right: 8px;
-
-
-
             bottom: 8px;
-
-
-
             width: 30px;
-
-
-
             height: 30px;
-
-
-
             border-radius: 50%;
-
-
-
             background: var(--wiz-skin);
-
-
-
             transform-origin: center center;
-
-
-
             transform: rotate(-20deg);
-
-
-
             animation: right_hand_conduct 2.4s ease-in-out infinite;
-
-
-
         }
-
-
-
         .wizard-overlay .right-arm .right-hand::after {
-
-
-
             content: "";
-
-
-
             position: absolute;
-
-
-
             right: 0px;
-
-
-
             top: -8px;
-
-
-
             width: 15px;
-
-
-
             height: 30px;
-
-
-
             border-radius: 10px;
-
-
-
             background: var(--wiz-skin);
-
-
-
         }
-
-
-
-
-
-
 
         .wizard-overlay .left-arm {
-
-
-
             position: absolute;
-
-
-
             bottom: 74px;
-
-
-
             left: 26px;
-
-
-
             height: 44px;
-
-
-
             width: 70px;
-
-
-
             background: var(--wiz-primary);
-
-
-
             border-bottom-left-radius: 8px;
-
-
-
             transform-origin: 60px 26px;
-
-
-
             transform: rotate(6deg);
-
-
-
             animation: left_arm_conduct 2.4s ease-in-out infinite;
-
-
-
         }
-
-
-
         .wizard-overlay .left-arm .left-hand {
-
-
-
             position: absolute;
-
-
-
             left: -18px;
-
-
-
             top: 0;
-
-
-
             width: 18px;
-
-
-
             height: 30px;
-
-
-
             border-top-left-radius: 35px;
-
-
-
             border-bottom-left-radius: 35px;
-
-
-
             background: var(--wiz-skin);
-
-
-
         }
-
-
-
         .wizard-overlay .left-arm .left-hand::after {
-
-
-
             content: "";
-
-
-
             position: absolute;
-
-
-
             right: 0;
-
-
-
             top: 0;
-
-
-
             width: 30px;
-
-
-
             height: 15px;
-
-
-
             border-radius: 20px;
-
-
-
             background: var(--wiz-skin);
-
-
-
             transform-origin: right bottom;
-
-
-
             animation: left_finger_conduct 2.4s ease-in-out infinite;
-
-
-
         }
-
-
-
-
-
-
 
         .wizard-overlay .head {
-
-
-
             position: absolute;
-
-
-
             top: 0;
-
-
-
             left: 14px;
-
-
-
             width: 160px;
-
-
-
             height: 210px;
-
-
-
             transform-origin: center center;
-
-
-
             animation: head_conduct 4.8s ease-in-out infinite;
-
-
-
         }
-
-
-
         .wizard-overlay .head .beard {
-
-
-
             position: absolute;
-
-
-
             bottom: 0;
-
-
-
             left: 38px;
-
-
-
             height: 106px;
-
-
-
             width: 80px;
-
-
-
             border-bottom-right-radius: 55%;
-
-
-
             background: var(--wiz-bg);
-
-
-
         }
-
-
-
         .wizard-overlay .head .beard::after {
-
-
-
             content: "";
-
-
-
             position: absolute;
-
-
-
             top: 16px;
-
-
-
             left: -10px;
-
-
-
             width: 40px;
-
-
-
             height: 20px;
-
-
-
             border-radius: 20px;
-
-
-
             background: var(--wiz-bg);
-
-
-
         }
-
-
-
-
-
-
 
         .wizard-overlay .head .face {
-
-
-
             position: absolute;
-
-
-
             bottom: 76px;
-
-
-
             left: 38px;
-
-
-
             height: 30px;
-
-
-
             width: 60px;
-
-
-
             background: var(--wiz-skin);
-
-
-
         }
-
-
-
         .wizard-overlay .head .face::before {
-
-
-
             content: "";
-
-
-
             position: absolute;
-
-
-
             top: 0px;
-
-
-
             left: 40px;
-
-
-
             width: 20px;
-
-
-
             height: 40px;
-
-
-
             border-bottom-right-radius: 20px;
-
-
-
             border-bottom-left-radius: 20px;
-
-
-
             background: var(--wiz-skin);
-
-
-
         }
-
-
-
         .wizard-overlay .head .face::after {
-
-
-
             content: "";
-
-
-
             position: absolute;
-
-
-
             top: 16px;
-
-
-
             left: -10px;
-
-
-
             width: 50px;
-
-
-
             height: 20px;
-
-
-
             border-radius: 20px;
-
-
-
             border-bottom-right-radius: 0px;
-
-
-
             background: var(--wiz-bg);
-
-
-
         }
-
-
-
         .wizard-overlay .head .face .adds {
-
-
-
             position: absolute;
-
-
-
             top: 0px;
-
-
-
             left: -10px;
-
-
-
             width: 40px;
-
-
-
             height: 20px;
-
-
-
             border-radius: 20px;
-
-
-
             background: var(--wiz-skin);
-
-
-
         }
-
-
-
         .wizard-overlay .head .face .adds::after {
-
-
-
             content: "";
-
-
-
             position: absolute;
-
-
-
             top: 5px;
-
-
-
             left: 80px;
-
-
-
             width: 15px;
-
-
-
             height: 20px;
-
-
-
             border-bottom-right-radius: 20px;
-
-
-
             border-top-right-radius: 20px;
-
-
-
             background: var(--wiz-skin);
-
-
-
         }
-
-
-
-
-
-
 
         .wizard-overlay .head .hat {
-
-
-
             position: absolute;
-
-
-
             bottom: 106px;
-
-
-
             left: 0;
-
-
-
             width: 160px;
-
-
-
             height: 20px;
-
-
-
             border-radius: 20px;
-
-
-
             background: var(--wiz-primary);
-
-
-
         }
-
-
-
         .wizard-overlay .head .hat::before {
-
-
-
             content: "";
-
-
-
             position: absolute;
-
-
-
             top: -70px;
-
-
-
             left: 50%;
-
-
-
             transform: translateX(-50%);
-
-
-
             width: 0;
-
-
-
             height: 0;
-
-
-
             border-style: solid;
-
-
-
             border-width: 0 34px 70px 50px;
-
-
-
             border-color: transparent transparent var(--wiz-primary) transparent;
-
-
-
         }
-
-
-
         .wizard-overlay .head .hat::after {
-
-
-
             content: "";
-
-
-
             position: absolute;
-
-
-
             top: 0;
-
-
-
             left: 0;
-
-
-
             width: 160px;
-
-
-
             height: 20px;
-
-
-
             background: var(--wiz-primary);
-
-
-
             border-radius: 20px;
-
-
-
         }
-
-
-
         .wizard-overlay .head .hat .hat-of-the-hat {
-
-
-
             position: absolute;
-
-
-
             bottom: 78px;
-
-
-
             left: 79px;
-
-
-
             width: 0;
-
-
-
             height: 0;
-
-
-
             border-style: solid;
-
-
-
             border-width: 0 25px 25px 19px;
-
-
-
             border-color: transparent transparent var(--wiz-primary) transparent;
-
-
-
         }
-
-
-
         .wizard-overlay .head .hat .hat-of-the-hat::after {
-
-
-
             content: "";
-
-
-
             position: absolute;
-
-
-
             top: 6px;
-
-
-
             left: -4px;
-
-
-
             width: 35px;
-
-
-
             height: 10px;
-
-
-
             border-radius: 10px;
-
-
-
             border-bottom-left-radius: 0px;
-
-
-
             background: var(--wiz-primary);
-
-
-
             transform: rotate(40deg);
-
-
-
         }
-
-
-
-
-
-
 
         .wizard-overlay .head .hat .four-point-star {
-
-
-
             position: absolute;
-
-
-
             width: 12px;
-
-
-
             height: 12px;
-
-
-
         }
-
-
-
         .wizard-overlay .head .hat .four-point-star::after,
-
-
-
         .wizard-overlay .head .hat .four-point-star::before {
-
-
-
             content: "";
-
-
-
             position: absolute;
-
-
-
             background: var(--wiz-bg);
-
-
-
             display: block;
-
-
-
             left: 0;
-
-
-
             width: 141.4213%;
-
-
-
             top: 0;
-
-
-
             bottom: 0;
-
-
-
             border-radius: 10%;
-
-
-
             transform: rotate(66.66deg) skewX(45deg);
-
-
-
         }
-
-
-
         .wizard-overlay .head .hat .four-point-star::after {
-
-
-
             transform: rotate(156.66deg) skew(45deg);
-
-
-
         }
-
-
-
         .wizard-overlay .head .hat .four-point-star.--first {
-
-
-
             bottom: 28px;
-
-
-
             left: 46px;
-
-
-
         }
-
-
-
         .wizard-overlay .head .hat .four-point-star.--second {
-
-
-
             bottom: 40px;
-
-
-
             left: 80px;
-
-
-
         }
-
-
-
         .wizard-overlay .head .hat .four-point-star.--third {
-
-
-
             bottom: 15px;
-
-
-
             left: 108px;
-
-
-
         }
-
-
-
-
-
-
 
         .wizard-status-text {
-
-
-
             margin: 28px 0 0;
-
-
-
             font-size: 16px;
-
-
-
             font-weight: 700;
-
-
-
             color: var(--ink);
-
-
-
             letter-spacing: -0.01em;
-
-
-
             text-align: center;
-
-
-
         }
-
-
-
-
-
-
 
         .wizard-overlay .noise {
-
-
-
             position: absolute;
-
-
-
             top: 50%;
-
-
-
             left: 50%;
-
-
-
             transform: translate(-50%, -50%);
-
-
-
             width: 100%;
-
-
-
             height: 100%;
-
-
-
             z-index: 1000;
-
-
-
             pointer-events: none;
-
-
-
             background-image: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADIAAAAyCAMAAAAp4XiDAAAAUVBMVEWFhYWDg4N3d3dtbW17e3t1dXWBgYGHh4d5eXlzc3OLi4ubm5uVlZWPj4+NjY19fX2JiYl/f39ra2uRkZGZmZlpaWmXl5dvb29xcXGTk5NnZ2c8TV1mAAAAG3RSTlNAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEAvEOwtAAAFVklEQVR4XpWWB67c2BUFb3g557T/hRo9/WUMZHlgr4Bg8Z4qQgQJlHI4A8SzFVrapvmTF9O7dmYRFZ60YiBhJRCgh1FYhiLAmdvX0CzTOpNE77ME0Zty/nWWzchDtiqrmQDeuv3powQ5ta2eN0FY0InkqDD73lT9c9lEzwUNqgFHs9VQce3TVClFCQrSTfOiYkVJQBmpbq2L6iZavPnAPcoU0dSw0SUTqz/GtrGuXfbyyBniKykOWQWGqwwMA7QiYAxi+IlPdqo+hYHnUt5ZPfnsHJyNiDtnpJyayNBkF6cWoYGAMY92U2hXHF/C1M8uP/ZtYdiuj26UdAdQQSXQErwSOMzt/XWRWAz5GuSBIkwG1H3FabJ2OsUOUhGC6tK4EMtJO0ttC6IBD3kM0ve0tJwMdSfjZo+EEISaeTr9P3wYrGjXqyC1krcKdhMpxEnt5JetoulscpyzhXN5FRpuPHvbeQaKxFAEB6EN+cYN6xD7RYGpXpNndMmZgM5Dcs3YSNFDHUo2LGfZuukSWyUYirJAdYbF3MfqEKmjM+I2EfhA94iG3L7uKrR+GdWD73ydlIB+6hgref1QTlmgmbM3/LeX5GI1Ux1RWpgxpLuZ2+I+IjzZ8wqE4nilvQdkUdfhzI5QDWy+kw5Wgg2pGpeEVeCCA7b85BO3F9DzxB3cdqvBzWcmzbyMiqhzuYqtHRVG2y4x+KOlnyqla8AoWWpuBoYRxzXrfKuILl6SfiWCbjxoZJUaCBj1CjH7GIaDbc9kqBY3W/Rgjda1iqQcOJu2WW+76pZC9QG7M00dffe9hNnseupFL53r8F7YHSwJWUKP2q+k7RdsxyOB11n0xtOvnW4irMMFNV4H0uqwS5ExsmP9AxbDTc9JwgneAT5vTiUSm1E7BSflSt3bfa1tv8Di3R8n3Af7MNWzs49hmauE2wP+ttrq+AsWpFG2awvsuOqbipWHgtuvuaAE+A1Z/7gC9hesnr+7wqCwG8c5yAg3AL1fm8T9AZtp/bbJGwl1pNrE7RuOX7PeMRUERVaPpEs+yqeoSmuOlokqw49pgomjLeh7icHNlG19yjs6XXOMedYm5xH2YxpV2tc0Ro2jJfxC50ApuxGob7lMsxfTbeUv07TyYxpeLucEH1gNd4IKH2LAg5TdVhlCafZvpskfncCfx8pOhJzd76bJWeYFnFciwcYfubRc12Ip/ppIhA1/mSZ/RxjFDrJC5xifFjJpY2Xl5zXdguFqYyTR1zSp1Y9p+tktDYYSNflcxI0iyO4TPBdlRcpeqjK/piF5bklq77VSEaA+z8qmJTFzIWiitbnzR794USKBUaT0NTEsVjZqLaFVqJoPN9ODG70IPbfBHKK+/q/AWR0tJzYHRULOa4MP+W/HfGadZUbfw177G7j/OGbIs8TahLyynl4X4RinF793Oz+BU0saXtUHrVBFT/DnA3ctNPoGbs4hRIjTok8i+algT1lTHi4SxFvONKNrgQFAq2/gFnWMXgwffgYMJpiKYkmW3tTg3ZQ9Jq+f8XN+A5eeUKHWvJWJ2sgJ1Sop+wwhqFVijqWaJhwtD8MNlSBeWNNWTa5Z5kPZw5+LbVT99wqTdx29lMUH4OIG/D86ruKEauBjvH5xy6um/Sfj7ei6UUVk4AIl3MyD4MSSTOFgSwsH/QJWaQ5as7ZcmgBZkzjjU1UrQ74ci1gWBCSGHtuV1H2mhSnO3Wp/3fEV5a+4wz//6qy8JxjZsmxxy5+4w9CDNJY09T072iKG0EnOS0arEYgXqYnXcYHwjTtUNAcMelOd4xpkoqiTYICWFq0JSiPfPDQdnt+4/wuqcXY47QILbgAAAABJRU5ErkJggg==);
-
-
-
         }
 
+        /* ==========================================================
+           ÓRBITA ELÍPTICA 3D ALREDEDOR DEL MAGO + FLOTACIÓN SENOIDAL
+           ========================================================== */
+        @keyframes orbit_around {
+            0% {
+                transform: translate(170px, 0px) scaleX(-0.92) scaleY(0.92) rotate(-6deg);
+                z-index: 3;
+            }
+            12.5% {
+                transform: translate(120px, 34px) scaleX(-1.04) scaleY(1.04) rotate(-3deg);
+                z-index: 3;
+            }
+            25% {
+                transform: translate(0px, 46px) scaleX(-1.12) scaleY(1.12) rotate(0deg);
+                z-index: 3;
+            }
+            37.5% {
+                transform: translate(-120px, 34px) scaleX(-1.04) scaleY(1.04) rotate(3deg);
+                z-index: 3;
+            }
+            47% {
+                transform: translate(-166px, 6px) scaleX(-0.94) scaleY(0.94) rotate(6deg);
+                z-index: 3;
+            }
+            50% {
+                transform: translate(-170px, 0px) scaleX(0.92) scaleY(0.92) rotate(-6deg);
+                z-index: 1;
+            }
+            62.5% {
+                transform: translate(-120px, -34px) scaleX(0.84) scaleY(0.84) rotate(-3deg);
+                z-index: 1;
+            }
+            75% {
+                transform: translate(0px, -46px) scaleX(0.78) scaleY(0.78) rotate(0deg);
+                z-index: 1;
+            }
+            87.5% {
+                transform: translate(120px, -34px) scaleX(0.84) scaleY(0.84) rotate(3deg);
+                z-index: 1;
+            }
+            97% {
+                transform: translate(166px, -6px) scaleX(0.92) scaleY(0.92) rotate(6deg);
+                z-index: 1;
+            }
+            100% {
+                transform: translate(170px, 0px) scaleX(-0.92) scaleY(0.92) rotate(-6deg);
+                z-index: 3;
+            }
+        }
 
+        @keyframes car_bob {
+            0%, 100% { transform: translateY(-9px) rotate(-3deg); }
+            50%      { transform: translateY(9px) rotate(3deg); }
+        }
 
-
-
+        /* Movimiento continuo del mago dirigiendo la órbita */
+        @keyframes right_arm_conduct {
+            0%, 100% { transform: rotate(10deg); }
+            50%      { transform: rotate(28deg); }
+        }
+        @keyframes right_hand_conduct {
+            0%, 100% { transform: rotate(-15deg); }
+            50%      { transform: rotate(-55deg); }
+        }
+        @keyframes left_arm_conduct {
+            0%, 100% { transform: rotate(6deg); }
+            50%      { transform: rotate(-18deg); }
+        }
+        @keyframes left_finger_conduct {
+            0%, 100% { transform: scaleX(1) rotate(6deg); }
+            50%      { transform: scaleX(1) rotate(-2deg); }
+        }
+        @keyframes head_conduct {
+            0%, 100% { transform: translateX(-4px) rotate(-4deg); }
+            50%      { transform: translateX(6px) rotate(5deg); }
+        }
 
 
         /* ==========================================================
-
-
-
-           ÓRBITA ELÍPTICA 3D ALREDEDOR DEL MAGO + FLOTACIÓN SENOIDAL
-
-
-
+           ESCENA 3D (Three.js). Si no carga, queda la animación CSS.
            ========================================================== */
-
-
-
-        @keyframes orbit_around {
-
-
-
-            0% {
-
-
-
-                transform: translate(170px, 0px) scaleX(-0.92) scaleY(0.92) rotate(-6deg);
-
-
-
-                z-index: 3;
-
-
-
-            }
-
-
-
-            12.5% {
-
-
-
-                transform: translate(120px, 34px) scaleX(-1.04) scaleY(1.04) rotate(-3deg);
-
-
-
-                z-index: 3;
-
-
-
-            }
-
-
-
-            25% {
-
-
-
-                transform: translate(0px, 46px) scaleX(-1.12) scaleY(1.12) rotate(0deg);
-
-
-
-                z-index: 3;
-
-
-
-            }
-
-
-
-            37.5% {
-
-
-
-                transform: translate(-120px, 34px) scaleX(-1.04) scaleY(1.04) rotate(3deg);
-
-
-
-                z-index: 3;
-
-
-
-            }
-
-
-
-            47% {
-
-
-
-                transform: translate(-166px, 6px) scaleX(-0.94) scaleY(0.94) rotate(6deg);
-
-
-
-                z-index: 3;
-
-
-
-            }
-
-
-
-            50% {
-
-
-
-                transform: translate(-170px, 0px) scaleX(0.92) scaleY(0.92) rotate(-6deg);
-
-
-
-                z-index: 1;
-
-
-
-            }
-
-
-
-            62.5% {
-
-
-
-                transform: translate(-120px, -34px) scaleX(0.84) scaleY(0.84) rotate(-3deg);
-
-
-
-                z-index: 1;
-
-
-
-            }
-
-
-
-            75% {
-
-
-
-                transform: translate(0px, -46px) scaleX(0.78) scaleY(0.78) rotate(0deg);
-
-
-
-                z-index: 1;
-
-
-
-            }
-
-
-
-            87.5% {
-
-
-
-                transform: translate(120px, -34px) scaleX(0.84) scaleY(0.84) rotate(3deg);
-
-
-
-                z-index: 1;
-
-
-
-            }
-
-
-
-            97% {
-
-
-
-                transform: translate(166px, -6px) scaleX(0.92) scaleY(0.92) rotate(6deg);
-
-
-
-                z-index: 1;
-
-
-
-            }
-
-
-
-            100% {
-
-
-
-                transform: translate(170px, 0px) scaleX(-0.92) scaleY(0.92) rotate(-6deg);
-
-
-
-                z-index: 3;
-
-
-
-            }
-
-
-
+        .wizard-overlay .scene3d {
+            display: none;
+            position: relative;
+            width: 600px;
+            max-width: 100vw;
+            aspect-ratio: 600 / 410;
         }
+        .wizard-overlay.has-3d .scene3d { display: block; }
+        .wizard-overlay.has-3d .scene { display: none; }
+        .wizard-overlay.has-3d .noise { display: none; }
+        /* Bordes del cuadro difuminados para que la escena se funda con el fondo blanco */
+        .wizard-overlay.has-3d .scene3d { -webkit-mask-image: radial-gradient(closest-side, #000 80%, transparent 100%); mask-image: radial-gradient(closest-side, #000 80%, transparent 100%); }
+        .wizard-overlay.has-3d .scene3d { margin-bottom: 8px; }
 
-
-
-
-
-
-
-        @keyframes car_bob {
-
-
-
-            0%, 100% { transform: translateY(-9px) rotate(-3deg); }
-
-
-
-            50%      { transform: translateY(9px) rotate(3deg); }
-
-
-
+        /* Texto y barra de carga retro */
+        .wizard-overlay.has-3d .wizard-status-text {
+            margin: 0;
+            font-family: 'Press Start 2P', ui-monospace, 'Courier New', monospace;
+            font-size: 12px;
+            line-height: 1.6;
+            letter-spacing: 0;
+            text-transform: uppercase;
+            color: var(--ink);
         }
-
-
-
-
-
-
-
-        /* Movimiento continuo del mago dirigiendo la órbita */
-
-
-
-        @keyframes right_arm_conduct {
-
-
-
-            0%, 100% { transform: rotate(10deg); }
-
-
-
-            50%      { transform: rotate(28deg); }
-
-
-
+        .wizard-overlay.has-3d .wizard-status-text::after {
+            content: '';
+            display: inline-block;
+            width: 1ch;
+            animation: dots8 1.2s steps(1, end) infinite;
         }
-
-
-
-        @keyframes right_hand_conduct {
-
-
-
-            0%, 100% { transform: rotate(-15deg); }
-
-
-
-            50%      { transform: rotate(-55deg); }
-
-
-
+        @keyframes dots8 {
+            0%   { content: ''; }
+            25%  { content: '.'; }
+            50%  { content: '..'; }
+            75%  { content: '...'; }
         }
-
-
-
-        @keyframes left_arm_conduct {
-
-
-
-            0%, 100% { transform: rotate(6deg); }
-
-
-
-            50%      { transform: rotate(-18deg); }
-
-
-
+        .pixel-bar { display: none; }
+        .wizard-overlay.has-3d .pixel-bar {
+            display: flex;
+            gap: 4px;
+            margin-top: 16px;
+            padding: 4px;
+            background: #fff;
+            border: 4px solid var(--ink);
+            box-shadow: 4px 4px 0 var(--ink);
         }
-
-
-
-        @keyframes left_finger_conduct {
-
-
-
-            0%, 100% { transform: scaleX(1) rotate(6deg); }
-
-
-
-            50%      { transform: scaleX(1) rotate(-2deg); }
-
-
-
+        .pixel-bar i {
+            display: block;
+            width: 14px;
+            height: 14px;
+            background: var(--accent-tint);
+            animation: bar8 1.6s steps(1, end) infinite;
+            animation-delay: calc(var(--n) * 0.16s);
         }
-
-
-
-        @keyframes head_conduct {
-
-
-
-            0%, 100% { transform: translateX(-4px) rotate(-4deg); }
-
-
-
-            50%      { transform: translateX(6px) rotate(5deg); }
-
-
-
+        @keyframes bar8 {
+            0%   { background: var(--accent-tint); }
+            50%  { background: var(--accent); }
+            100% { background: var(--accent-tint); }
         }
-
-
-
-
-
-
 
         /* ---------- Pantallas angostas: los paneles se apilan ---------- */
-
-
-
         @media (max-width: 700px) {
-
-
-
             .shell { grid-template-columns: 1fr; min-height: 0; }
-
-
-
             .side { padding: 28px 24px; gap: 20px; border-right: 0; border-bottom: 1px solid var(--line); }
-
-
-
             .side-triangles { display: none; }
-
-
-
             .date { display: none; }
-
-
-
             .main { padding: 24px 16px 32px; justify-content: flex-start; }
-
-
-
             .row { grid-template-columns: 24px 40px 1fr 40px; gap: 12px; padding: 20px 8px; }
-
-
-
             .ico, .go { width: 40px; height: 40px; }
-
-
-
             .label { font-size: 19px; }
-
-
-
             .wizard-overlay .scene { transform: scale(0.76); transform-origin: bottom center; }
-
-
-
         }
-
-
-
-
-
-
 
         @keyframes spin { to { transform: rotate(360deg); } }
-
-
-
         @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
-
-
-
-
-
-
         @media (prefers-reduced-motion: reduce) {
-
-
-
             *, *::before, *::after { animation-duration: .001s !important; animation-iteration-count: 1 !important; transition: none !important; }
-
-
-
             .go .spin { animation: none !important; }
-
-
-
         }
-
-
-
     </style>
-
-
-
 </head>
 
-
-
-
-
-
-
 <body>
-
-
-
     <div class="shell">
 
-
-
-
-
-
-
         <aside class="side">
-
-
-
             <!-- Triangulación sutil solo en el área libre (sin cubrir el texto superior ni la fecha inferior) -->
-
-
-
             <div class="side-triangles" aria-hidden="true">
-
-
-
                 <svg viewBox="0 0 300 720" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" stroke="#FFFFFF" stroke-opacity="0.65" stroke-width="1" stroke-linejoin="round">
-
-
-
                     <!-- Borde superior de transición hacia la zona limpia del saludo -->
-
-
-
                     <polygon points="0,205 115,190 70,295" fill="#E8EAEF"/>
-
-
-
                     <polygon points="115,190 215,215 70,295" fill="#F0F2F5"/>
-
-
-
                     <polygon points="115,190 300,195 215,215" fill="#E9EBF0"/>
-
-
-
                     <polygon points="300,195 300,325 215,215" fill="#E5E8EE"/>
 
-
-
-
-
-
-
                     <!-- Centro del rectángulo -->
-
-
-
                     <polygon points="0,205 70,295 0,340" fill="#F2F3F7"/>
-
-
-
                     <polygon points="70,295 165,330 0,340" fill="#E6E8EE"/>
-
-
-
                     <polygon points="70,295 215,215 165,330" fill="#ECEEF2"/>
-
-
-
                     <polygon points="215,215 300,325 165,330" fill="#F1F3F6"/>
 
-
-
-
-
-
-
                     <!-- Zona media-baja -->
-
-
-
                     <polygon points="0,340 165,330 95,445" fill="#EFF1F4"/>
-
-
-
                     <polygon points="0,340 95,445 0,475" fill="#E5E7ED"/>
-
-
-
                     <polygon points="165,330 235,435 95,445" fill="#E7E9EF"/>
-
-
-
                     <polygon points="165,330 300,325 235,435" fill="#ECEEF2"/>
-
-
-
                     <polygon points="300,325 300,480 235,435" fill="#E4E6EC"/>
 
-
-
-
-
-
-
                     <!-- Borde inferior de transición hacia la zona limpia de la fecha -->
-
-
-
                     <polygon points="0,475 95,445 140,565" fill="#ECEEF2"/>
-
-
-
                     <polygon points="0,475 140,565 0,555" fill="#F1F2F6"/>
-
-
-
                     <polygon points="95,445 235,435 140,565" fill="#F0F2F5"/>
-
-
-
                     <polygon points="235,435 300,480 140,565" fill="#E8EAEF"/>
-
-
-
                     <polygon points="300,480 300,560 140,565" fill="#ECEEF2"/>
-
-
-
                 </svg>
-
-
-
             </div>
-
-
-
-
-
-
 
             <div class="side-header">
-
-
-
                 <h1 class="greeting">
-
-
-
                     <span id="greet">Bienvenido</span>
-
-
-
                     <span id="name" class="name" hidden></span>
-
-
-
                 </h1>
-
-
-
                 <p class="lead">Elige a dónde quieres ir.</p>
-
-
-
             </div>
-
-
-
-
-
-
 
             <div class="date" aria-hidden="true">
-
-
-
                 <span id="date-day" class="date-day"></span>
-
-
-
                 <span id="date-rest" class="date-rest"></span>
-
-
-
             </div>
-
-
-
         </aside>
 
-
-
-
-
-
-
         <main class="main">
-
-
-
             <nav aria-label="Accesos">
-
-
-
                 <p class="index-label">Accesos</p>
-
-
-
                 <ul id="menu" class="index"></ul>
-
-
-
             </nav>
 
-
-
-
-
-
-
             <div id="error" class="error" role="alert">
-
-
-
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v5M12 16.5v.01"></path></svg>
-
-
-
                 <span id="error-text"></span>
-
-
-
             </div>
-
-
-
         </main>
 
-
-
-
-
-
-
     </div>
-
-
-
-
-
-
 
     <!-- Overlay con el mago rodeado por 5 carritos de juguete -->
-
-
-
     <div id="wizard-overlay" class="wizard-overlay" role="status" aria-live="polite" aria-hidden="true">
+        <!-- Escena 3D con Three.js: el mago al centro y 5 carritos orbitando -->
+        <div id="scene3d" class="scene3d" aria-hidden="true"></div>
 
-
-
+        <!-- Respaldo CSS (se oculta cuando la escena 3D está activa) -->
         <div class="scene">
-
-
-
             <!-- Carrito 1: Sedán azul -->
-
-
-
             <div class="orbit-car car-1">
-
-
-
                 <div class="car-float">
-
-
-
                     <svg viewBox="0 0 80 42" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-
-
-
                         <path d="M22 18L29 6H51L59 18H22Z" fill="#7094EB"/>
-
-
-
                         <path d="M31 9H39V16H26L31 9Z" fill="#FFFFFF" fill-opacity="0.85"/>
-
-
-
                         <path d="M42 9H49L55 16H42V9Z" fill="#FFFFFF" fill-opacity="0.85"/>
-
-
-
                         <rect x="6" y="16" width="68" height="15" rx="7.5" fill="#9AB3F5"/>
-
-
-
                         <circle cx="71" cy="22" r="2.5" fill="#FFF3B0"/>
-
-
-
                         <circle cx="9" cy="22" r="2" fill="#E05A7A"/>
-
-
-
                         <circle cx="22" cy="32" r="7.5" fill="#35364C"/>
-
-
-
                         <circle cx="22" cy="32" r="3" fill="#ECEEF2"/>
-
-
-
                         <circle cx="58" cy="32" r="7.5" fill="#35364C"/>
-
-
-
                         <circle cx="58" cy="32" r="3" fill="#ECEEF2"/>
-
-
-
                     </svg>
-
-
-
                 </div>
-
-
-
             </div>
-
-
-
-
-
-
 
             <!-- Carrito 2: Deportivo coral -->
-
-
-
             <div class="orbit-car car-2">
-
-
-
                 <div class="car-float">
-
-
-
                     <svg viewBox="0 0 84 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-
-
-
                         <path d="M8 15L5 9H13L15 15H8Z" fill="#A64667"/>
-
-
-
                         <path d="M25 16L34 6H52L62 16H25Z" fill="#D97899"/>
-
-
-
                         <path d="M35 8.5H50L58 15H30L35 8.5Z" fill="#FFFFFF" fill-opacity="0.85"/>
-
-
-
                         <path d="M6 22C6 17.5 10 15 15 15H68C74 15 78 18.5 78 23V27C78 28.6 76.6 30 75 30H9C7.4 30 6 28.6 6 27V22Z" fill="#C56183"/>
-
-
-
                         <rect x="14" y="21" width="54" height="2.5" rx="1.25" fill="#FFFFFF" fill-opacity="0.45"/>
-
-
-
                         <circle cx="22" cy="30" r="7.5" fill="#35364C"/>
-
-
-
                         <circle cx="22" cy="30" r="3" fill="#ECEEF2"/>
-
-
-
                         <circle cx="62" cy="30" r="7.5" fill="#35364C"/>
-
-
-
                         <circle cx="62" cy="30" r="3" fill="#ECEEF2"/>
-
-
-
                     </svg>
-
-
-
                 </div>
-
-
-
             </div>
-
-
-
-
-
-
 
             <!-- Carrito 3: Camioneta SUV verde menta -->
-
-
-
             <div class="orbit-car car-3">
-
-
-
                 <div class="car-float">
-
-
-
                     <svg viewBox="0 0 82 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-
-
-
                         <rect x="4" y="16" width="5" height="12" rx="2.5" fill="#35364C"/>
-
-
-
                         <path d="M14 18L18 6H54L62 18H14Z" fill="#6DA397"/>
-
-
-
                         <rect x="20" y="9" width="14" height="7" rx="1.5" fill="#FFFFFF" fill-opacity="0.85"/>
-
-
-
                         <path d="M37 9H51L57 16H37V9Z" fill="#FFFFFF" fill-opacity="0.85"/>
-
-
-
                         <rect x="8" y="17" width="66" height="16" rx="6" fill="#89BEB3"/>
-
-
-
                         <circle cx="71" cy="23" r="2.5" fill="#FFF3B0"/>
-
-
-
                         <circle cx="23" cy="34" r="8" fill="#35364C"/>
-
-
-
                         <circle cx="23" cy="34" r="3.2" fill="#ECEEF2"/>
-
-
-
                         <circle cx="59" cy="34" r="8" fill="#35364C"/>
-
-
-
                         <circle cx="59" cy="34" r="3.2" fill="#ECEEF2"/>
-
-
-
                     </svg>
-
-
-
                 </div>
-
-
-
             </div>
-
-
-
-
-
-
 
             <!-- Carrito 4: Convertible ámbar -->
-
-
-
             <div class="orbit-car car-4">
-
-
-
                 <div class="car-float">
-
-
-
                     <svg viewBox="0 0 82 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-
-
-
                         <!-- Parabrisas -->
-
-
-
                         <path d="M46 16L52 8H56L52 16H46Z" fill="#FFFFFF" fill-opacity="0.9"/>
-
-
-
                         <!-- Asientos -->
-
-
-
                         <rect x="28" y="11" width="6" height="6" rx="2" fill="#35364C"/>
-
-
-
                         <rect x="38" y="11" width="6" height="6" rx="2" fill="#35364C"/>
-
-
-
                         <!-- Carrocería -->
-
-
-
                         <path d="M7 20C7 17.2 9.2 15 12 15H68C73 15 77 18.5 77 23V26C77 28.2 75.2 30 73 30H11C8.8 30 7 28.2 7 26V20Z" fill="#F4C95D"/>
-
-
-
                         <rect x="12" y="21.5" width="58" height="2.5" rx="1.25" fill="#E0A938"/>
-
-
-
                         <circle cx="73" cy="22" r="2.2" fill="#FFFFFF"/>
-
-
-
                         <!-- Llantas -->
-
-
-
                         <circle cx="22" cy="30" r="7.5" fill="#35364C"/>
-
-
-
                         <circle cx="22" cy="30" r="3" fill="#ECEEF2"/>
-
-
-
                         <circle cx="60" cy="30" r="7.5" fill="#35364C"/>
-
-
-
                         <circle cx="60" cy="30" r="3" fill="#ECEEF2"/>
-
-
-
                     </svg>
-
-
-
                 </div>
-
-
-
             </div>
-
-
-
-
-
-
 
             <!-- Carrito 5: Compacto lavanda -->
-
-
-
             <div class="orbit-car car-5">
-
-
-
                 <div class="car-float">
-
-
-
                     <svg viewBox="0 0 78 42" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-
-
-
                         <!-- Techo redondeado -->
-
-
-
                         <path d="M18 18C20 9 27 6 39 6C50 6 56 10 59 18H18Z" fill="#7D82E0"/>
-
-
-
                         <!-- Ventanas -->
-
-
-
                         <path d="M24 16C25.5 11 29 9 36 9V16H24Z" fill="#FFFFFF" fill-opacity="0.85"/>
-
-
-
                         <path d="M40 9C47 9 51 11 53 16H40V9Z" fill="#FFFFFF" fill-opacity="0.85"/>
-
-
-
                         <!-- Carrocería -->
-
-
-
                         <rect x="7" y="16" width="64" height="15" rx="7.5" fill="#9B9FF2"/>
-
-
-
                         <circle cx="67" cy="22" r="2.3" fill="#FFF3B0"/>
-
-
-
                         <!-- Llantas -->
-
-
-
                         <circle cx="22" cy="32" r="7.5" fill="#35364C"/>
-
-
-
                         <circle cx="22" cy="32" r="3" fill="#ECEEF2"/>
-
-
-
                         <circle cx="55" cy="32" r="7.5" fill="#35364C"/>
-
-
-
                         <circle cx="55" cy="32" r="3" fill="#ECEEF2"/>
-
-
-
                     </svg>
-
-
-
                 </div>
-
-
-
             </div>
-
-
-
-
-
-
 
             <!-- Mago en el centro -->
-
-
-
             <div class="wizard">
-
-
-
                 <div class="body"></div>
-
-
-
                 <div class="right-arm">
-
-
-
                     <div class="right-hand"></div>
-
-
-
                 </div>
-
-
-
                 <div class="left-arm">
-
-
-
                     <div class="left-hand"></div>
-
-
-
                 </div>
-
-
-
                 <div class="head">
-
-
-
                     <div class="beard"></div>
-
-
-
                     <div class="face">
-
-
-
                         <div class="adds"></div>
-
-
-
                     </div>
-
-
-
                     <div class="hat">
-
-
-
                         <div class="hat-of-the-hat"></div>
-
-
-
                         <div class="four-point-star --first"></div>
-
-
-
                         <div class="four-point-star --second"></div>
-
-
-
                         <div class="four-point-star --third"></div>
-
-
-
                     </div>
-
-
-
                 </div>
-
-
-
             </div>
-
-
-
         </div>
-
-
-
-        <p id="wizard-status" class="wizard-status-text">Cargando…</p>
-
-
-
+        <p id="wizard-status" class="wizard-status-text">Cargando</p>
+        <div class="pixel-bar" aria-hidden="true"><i style="--n:0"></i><i style="--n:1"></i><i style="--n:2"></i><i style="--n:3"></i><i style="--n:4"></i><i style="--n:5"></i><i style="--n:6"></i><i style="--n:7"></i><i style="--n:8"></i><i style="--n:9"></i></div>
         <div class="noise"></div>
-
-
-
     </div>
 
-
-
-
-
-
-
-    <script>
-
-
-
-        // Variables inyectadas por la plataforma
-
-
-
-        const USER_ID = "{{1.user._id}}";
-
-
-
-        const FIRST_NAME = "{{1.user.first_name}}";
-
-
-
-
-
-
-
-        /* ---------- Bienvenida ---------- */
-
-
-
-        const now = new Date();
-
-
-
-        const hour = now.getHours();
-
-
-
-        const greeting = hour < 12 ? 'Buenos días' : hour < 19 ? 'Buenas tardes' : 'Buenas noches';
-
-
-
-        const name = FIRST_NAME.trim();
-
-
-
-
-
-
-
-        // textContent evita inyectar HTML desde el nombre
-
-
-
-        if (name) {
-
-
-
-            document.getElementById('greet').textContent = greeting + ',';
-
-
-
-            const nameEl = document.getElementById('name');
-
-
-
-            nameEl.textContent = name;
-
-
-
-            nameEl.hidden = false;
-
-
-
-        } else {
-
-
-
-            document.getElementById('greet').textContent = greeting;
-
-
-
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
         }
-
-
-
-
-
-
-
-        /* ---------- Fecha ---------- */
-
-
-
-        const fmt = (opts) => now.toLocaleDateString('es-MX', opts).replace('.', '');
-
-
-
-        document.getElementById('date-day').textContent = now.getDate();
-
-
-
-        document.getElementById('date-rest').textContent = fmt({ month: 'short' }) + ' · ' + fmt({ weekday: 'short' });
-
-
-
-
-
-
-
-        /* ---------- Iconos ---------- */
-
-
-
-        const ICON_CAL = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"></rect><path d="M3.5 10h17M8 3v4M16 3v4"></path></svg>';
-
-
-
-        const ICON_CHECK = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M8.5 12.5l2.4 2.4 4.6-5"></path></svg>';
-
-
-
-        const ICON_CAL_VIEW = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"></rect><path d="M3.5 10h17M8 3v4M16 3v4"></path><path d="M8 15.5s1.6-2.5 4-2.5 4 2.5 4 2.5-1.6 2.5-4 2.5-4-2.5-4-2.5z"></path><circle cx="12" cy="15.5" r=".8"></circle></svg>';
-
-
-
-        const ICON_BTL = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h3l8 4V6L7 10H4z"></path><path d="M18 9.5a3.5 3.5 0 0 1 0 5"></path><path d="M7 14l1.2 5h2.3L9.5 15.6"></path></svg>';
-
-
-
-        const ICON_BTL_GENERAL = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"></rect><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"></rect><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"></rect><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"></rect></svg>';
-
-
-
-
-
-
-
-
-
-        const ARROW = '<svg class="arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>';
-
-
-
-        const SPIN = '<svg class="spin" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke-opacity=".3"></circle><path d="M21 12a9 9 0 0 0-9-9"></path></svg>';
-
-
-
-
-
-
-
-        /* ---------- Opciones del menú ---------- */
-
-
-
-        const OPTIONS = [
-
-
-
-            {
-
-
-
-                key: 'calendario',
-
-
-
-                label: 'Calendario',
-
-
-
-                hint: 'Gestiona las guardias de tus asesores de venta',
-
-
-
-                icon: ICON_CAL,
-
-
-
-                endpoint: 'https://portal.crm.walcu.com/endpoints/famous-rising-victory/calendariomenuprueba'
-
-
-
-            },
-
-
-
-            {
-
-
-
-                key: 'seguimiento_correcto',
-
-
-
-                label: 'Seguimiento correcto',
-
-
-
-                hint: 'Actualiza el seguimiento correcto del centro requerido',
-
-
-
-                icon: ICON_CHECK,
-
-
-
-                endpoint: 'https://portal.crm.walcu.com/endpoints/famous-rising-victory/menusc-prueba'
-
-
-
-            },
-
-
-
-            {
-
-
-
-                key: 'calendario_vista',
-
-
-
-                label: 'Calendario vista',
-
-
-
-                hint: 'Consulta la vista general del calendario',
-
-
-
-                icon: ICON_CAL_VIEW,
-
-
-
-                endpoint: 'https://portal.crm.walcu.com/endpoints/famous-rising-victory/calendariogeneralmenu',
-
-
-
-                noTimeout: true
-
-
-
-                        },
-
-
-
-            {
-
-
-
-                key: 'btl',
-
-
-
-                label: 'BTL',
-
-
-
-                hint: 'Gestiona las guardias de BTL',
-
-
-
-                icon: ICON_BTL,
-
-
-
-                endpoint: 'https://portal.crm.walcu.com/endpoints/famous-rising-victory/calendariobtl'
-
-
-
-            },
-
-
-
-            {
-
-
-
-                key: 'btl_vista',
-
-
-
-                label: 'BTL vista',
-
-
-
-                hint: 'Consulta las guardias de BTL',
-
-
-
-                icon: ICON_BTL_GENERAL,
-
-
-
-                endpoint: 'https://portal.crm.walcu.com/endpoints/famous-rising-victory/btlgeneral'
-
-
-
-            }
-
-
-
-        ];
-
-
-
-
-
-
-
-        /* ---------- Estado y render ---------- */
-
-
-
-        const menuEl = document.getElementById('menu');
-
-
-
-        const errorEl = document.getElementById('error');
-
-
-
-        const errorTextEl = document.getElementById('error-text');
-
-
-
-        const wizardOverlay = document.getElementById('wizard-overlay');
-
-
-
-        const wizardStatus = document.getElementById('wizard-status');
-
-
-
-        const rows = [];
-
-
-
-        let isLoading = false;
-
-
-
-
-
-
-
-        function setLoading(active, activeRow) {
-
-
-
-            isLoading = active;
-
-
-
-            menuEl.classList.toggle('is-busy', active);
-
-
-
-            menuEl.setAttribute('aria-busy', String(active));
-
-
-
-
-
-
-
-            if (active && activeRow) {
-
-
-
-                wizardStatus.textContent = `Cargando ${activeRow.option.label}…`;
-
-
-
-                wizardOverlay.classList.add('is-visible');
-
-
-
-                wizardOverlay.setAttribute('aria-hidden', 'false');
-
-
-
-            } else {
-
-
-
-                wizardOverlay.classList.remove('is-visible');
-
-
-
-                wizardOverlay.setAttribute('aria-hidden', 'true');
-
-
-
-            }
-
-
-
-
-
-
-
-            rows.forEach(row => {
-
-
-
-                const isActive = active && row === activeRow;
-
-
-
-                row.btn.disabled = active;
-
-
-
-                row.btn.classList.toggle('is-active', isActive);
-
-
-
-            });
-
-
-
-        }
-
-
-
-
-
-
-
-        function showError(text) {
-
-
-
-            errorTextEl.textContent = text;
-
-
-
-            errorEl.classList.add('is-visible');
-
-
-
-        }
-
-
-
-
-
-
-
-        async function handleOption(row) {
-
-
-
-            if (isLoading) return;
-
-
-
-
-
-
-
-            errorEl.classList.remove('is-visible');
-
-
-
-            setLoading(true, row);
-
-
-
-
-
-
-
-            const hasTimeout = !row.option.noTimeout;
-
-
-
-            const controller = hasTimeout ? new AbortController() : null;
-
-
-
-            const timeoutId = hasTimeout
-
-
-
-                ? setTimeout(() => controller.abort(), 60000) // Máximo 1 minuto (60,000 ms)
-
-
-
-                : null;
-
-
-
-
-
-
-
-            try {
-
-
-
-                const fetchOptions = {
-
-
-
-                    method: 'POST',
-
-
-
-                    headers: { 'Content-Type': 'application/json' },
-
-
-
-                    body: JSON.stringify({ id: USER_ID })
-
-
-
-                };
-
-
-
-
-
-
-
-                if (controller) {
-
-
-
-                    fetchOptions.signal = controller.signal;
-
-
-
-                }
-
-
-
-
-
-
-
-                const response = await fetch(row.option.endpoint, fetchOptions);
-
-
-
-
-
-
-
-                if (timeoutId) clearTimeout(timeoutId);
-
-
-
-
-
-
-
-                // Respuesta 418: se cierra el modal
-
-
-
-                if (response.status === 418) {
-
-
-
-                    walcu.cancel();
-
-
-
-                    return;
-
-
-
-                }
-
-
-
-
-
-
-
-                setLoading(false);
-
-
-
-                showError(`El servidor respondió con el código ${response.status}. Intenta de nuevo.`);
-
-
-
-            } catch (err) {
-
-
-
-                if (timeoutId) clearTimeout(timeoutId);
-
-
-
-                setLoading(false);
-
-
-
-                if (err.name === 'AbortError') {
-
-
-
-                    showError('La solicitud tardó más de 1 minuto. Intenta de nuevo.');
-
-
-
-                } else {
-
-
-
-                    showError('No se pudo conectar con el servidor. Revisa tu conexión e intenta de nuevo.');
-
-
-
-                }
-
-
-
-                console.error(err);
-
-
-
-            }
-
-
-
-        }
-
-
-
-
-
-
-
-        OPTIONS.forEach((option, i) => {
-
-
-
-            const li = document.createElement('li');
-
-
-
-            const btn = document.createElement('button');
-
-
-
-            btn.type = 'button';
-
-
-
-            btn.className = 'row';
-
-
-
-            btn.innerHTML = `
-
-
-
-                <span class="num">${String(i + 1).padStart(2, '0')}</span>
-
-
-
-                <span class="ico">${option.icon}</span>
-
-
-
-                <span>
-
-
-
-                    <span class="label">${option.label}</span>
-
-
-
-                    <span class="hint">${option.hint}</span>
-
-
-
-                </span>
-
-
-
-                <span class="go">${ARROW}${SPIN}</span>`;
-
-
-
-
-
-
-
-            const row = { option, btn };
-
-
-
-            rows.push(row);
-
-
-
-
-
-
-
-            btn.addEventListener('click', () => handleOption(row));
-
-
-
-            li.appendChild(btn);
-
-
-
-            menuEl.appendChild(li);
-
-
-
+    }
+    </script>
+    <script type="module">
+(async () => {
+    const overlay = document.getElementById('wizard-overlay');
+    const host = document.getElementById('scene3d');
+    if (!overlay || !host) return;
+
+    /* Three.js se carga desde CDN. Si no está disponible (sin red, CSP, sin WebGL)
+       se conserva la animación CSS original como respaldo. */
+    let THREE;
+    try {
+        THREE = await import('three');
+    } catch (err) {
+        console.warn('[car8bit] Three.js no disponible, se usa la animación CSS.', err);
+        return;
+    }
+
+    try {
+        build();
+    } catch (err) {
+        console.warn('[car8bit] No se pudo crear la escena 3D, se usa la animación CSS.', err);
+        overlay.classList.remove('has-3d');
+        host.textContent = '';
+    }
+
+    function build() {
+        const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const TAU = Math.PI * 2;
+        const FRAMES = 120;                    // cuadros por vuelta del bucle (la escena es f(cuadro): bucle perfecto)
+        const LOOP_S = REDUCED ? 24 : 8;       // segundos por vuelta
+        const FPS = FRAMES / LOOP_S;           // 15 cuadros/s => animación "a saltos" de 8 bits
+        const PIX = 3;                         // cada píxel del render mide PIX x PIX píxeles de pantalla
+
+        /* Paleta de la interfaz */
+        const INK = 0x35364C, ACCENT = 0x4B4FA8, TINT = 0xB4B8FF, MIST = 0xECEEF2;
+        const WHEEL_R = 0.38;
+
+        /* Aleatorio determinista (mismo algoritmo que random() de Remotion) */
+        const mulberry32 = (a) => {
+            let t = a + 1831565813;
+            t = Math.imul(t ^ t >>> 15, t | 1);
+            t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+            return ((t ^ t >>> 14) >>> 0) / 4294967296;
+        };
+        const hashCode = (str) => {
+            let hash = 0;
+            for (let i = 0; i < str.length; i++) { hash = (hash << 5) - hash + str.charCodeAt(i); hash |= 0; }
+            return hash;
+        };
+        const rnd = (seed) => mulberry32(hashCode(String(seed)));
+
+        /* ---------- Renderer / cámara ---------- */
+        const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true });
+        renderer.setClearColor(0x000000, 0);
+        renderer.setPixelRatio(1);
+        const canvas = renderer.domElement;
+        canvas.style.cssText = 'display:block;margin:0 auto;image-rendering:pixelated;image-rendering:crisp-edges';
+        host.appendChild(canvas);
+
+        canvas.addEventListener('webglcontextlost', (e) => {
+            e.preventDefault();
+            setActive(false);
+            overlay.classList.remove('has-3d');
         });
 
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(32, 1.46, 0.1, 80);
 
+        /* ---------- Utilidades de escena ---------- */
+        const M = (hex, o) => new THREE.MeshStandardMaterial(Object.assign({ color: hex, roughness: 1, metalness: 0, flatShading: true }, o || {}));
+        const B = (hex, o) => new THREE.MeshBasicMaterial(Object.assign({ color: hex }, o || {}));
+
+        function lights(o) {
+            scene.add(new THREE.HemisphereLight(0xffffff, o.ground || 0xd6d9ff, o.hemi));
+            const sun = new THREE.DirectionalLight(0xffffff, o.sun);
+            sun.position.set(o.pos[0], o.pos[1], o.pos[2]);
+            scene.add(sun);
+        }
+
+        const blobTex = (() => {
+            const c = document.createElement('canvas');
+            c.width = c.height = 64;
+            const g = c.getContext('2d');
+            const gr = g.createRadialGradient(32, 32, 2, 32, 32, 31);
+            gr.addColorStop(0, 'rgba(255,255,255,1)');
+            gr.addColorStop(1, 'rgba(255,255,255,0)');
+            g.fillStyle = gr;
+            g.fillRect(0, 0, 64, 64);
+            return new THREE.CanvasTexture(c);
+        })();
+
+        /* Cupé de juguete de pocos polígonos. Frente = +X, techo = +Y, ancho = Z. Las ruedas tocan y = 0. */
+        function makeCar(color) {
+            const g = new THREE.Group();
+            const ext = (shape, depth, bevel) => {
+                const geo = new THREE.ExtrudeGeometry(shape, {
+                    depth, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel,
+                    bevelOffset: -bevel, bevelSegments: 1, curveSegments: 3
+                });
+                geo.translate(0, 0, -depth / 2);
+                return geo;
+            };
+            const body = new THREE.Shape();
+            body.moveTo(-2.1, 0.3);
+            body.lineTo(2.0, 0.3);
+            body.quadraticCurveTo(2.3, 0.32, 2.32, 0.56);
+            body.quadraticCurveTo(2.34, 0.8, 2.0, 0.88);
+            body.lineTo(0.95, 0.98);
+            body.lineTo(-1.35, 1.0);
+            body.quadraticCurveTo(-2.15, 1.0, -2.3, 0.78);
+            body.quadraticCurveTo(-2.36, 0.46, -2.1, 0.3);
+            const cabin = new THREE.Shape();
+            cabin.moveTo(-1.4, 0.96);
+            cabin.lineTo(-0.78, 1.4);
+            cabin.quadraticCurveTo(-0.66, 1.48, -0.5, 1.48);
+            cabin.lineTo(0.15, 1.48);
+            cabin.quadraticCurveTo(0.32, 1.48, 0.45, 1.4);
+            cabin.lineTo(1.05, 0.96);
+            cabin.closePath();
+
+            const cyl = new THREE.CylinderGeometry(1, 1, 1, 10);
+            cyl.rotateX(Math.PI / 2);                 // eje Z
+            const box = new THREE.BoxGeometry(1, 1, 1);
+            const add = (geo, mat, p, s) => {
+                const m = new THREE.Mesh(geo, mat);
+                if (p) m.position.set(p[0], p[1], p[2]);
+                if (s) m.scale.set(s[0], s[1], s[2]);
+                g.add(m);
+                return m;
+            };
+            const paint = M(color);
+            add(ext(body, 1.62, 0.12), paint);
+            add(ext(cabin, 1.3, 0.07), M(0xAEB7E6));
+            add(box, paint, [-0.17, 1.49, 0], [0.8, 0.07, 1.34]);
+            add(box, M(0xffffff), [0, 0.62, 0], [4.0, 0.06, 1.66]);                // franja lateral
+            [1.45, -1.4].forEach(x => [1, -1].forEach(s => add(cyl, B(INK), [x, 0.38, s * 0.815], [0.46, 0.46, 0.02])));
+            const spins = [];
+            [1.45, -1.4].forEach(x => [0.8, -0.8].forEach(z => {
+                const s = z > 0 ? 1 : -1;
+                const w = new THREE.Group();
+                w.position.set(x, WHEEL_R, z);
+                const tire = new THREE.Mesh(cyl, M(INK));
+                tire.scale.set(WHEEL_R, WHEEL_R, 0.3);
+                w.add(tire);
+                const spin = new THREE.Group();
+                const hub = new THREE.Mesh(cyl, M(MIST));
+                hub.position.set(0, 0, s * 0.155); hub.scale.set(0.22, 0.22, 0.03);
+                const bar1 = new THREE.Mesh(box, B(INK));
+                bar1.position.set(0, 0, s * 0.175); bar1.scale.set(0.4, 0.08, 0.02);
+                spin.add(hub, bar1);
+                w.add(spin);
+                g.add(w);
+                spins.push(spin);
+            }));
+            [1, -1].forEach(s => add(box, B(0xFBE3A0), [2.33, 0.62, s * 0.55], [0.06, 0.14, 0.3]));   // faros
+            [1, -1].forEach(s => add(box, B(0xFF6B6B), [-2.36, 0.66, s * 0.55], [0.06, 0.12, 0.3]));  // luces traseras
+            const sh = new THREE.Mesh(new THREE.PlaneGeometry(5.4, 2.8),
+                new THREE.MeshBasicMaterial({ map: blobTex, color: INK, transparent: true, opacity: 0.45, depthWrite: false }));
+            sh.rotation.x = -Math.PI / 2;
+            sh.position.y = 0.012;
+            g.add(sh);
+            g.userData.setWheel = (a) => spins.forEach(s => { s.rotation.z = -a; });
+            return g;
+        }
+
+        /* ==========================================================
+           ESCENA (se inserta aquí): define S = { update(phase) }
+           ========================================================== */
+        const X = { THREE, scene, camera, M, B, lights, makeCar, TAU, rnd, INK, ACCENT, TINT, MIST, WHEEL_R };
+        const S = (function () {
+            /* "Planeta": el coche da la vuelta a un asteroide con árboles, casitas y nubes. El planeta gira bajo él. */
+            const { THREE, scene, camera, M, B, lights, makeCar, TAU, rnd, WHEEL_R } = X;
+            const PR = 2.6, SCALE = 0.68;
+            camera.fov = 30;
+            lights({ hemi: 2.1, sun: 1.1, pos: [-4, 8, 7] });
+
+            const UP = new THREE.Vector3(0, 1, 0);
+            /* Coloca un objeto sobre la superficie: ángulo θ en el plano XY y desplazamiento z. */
+            const place = (obj, theta, z, lift) => {
+                const rr = Math.sqrt(PR * PR - z * z);
+                const p = new THREE.Vector3(Math.cos(theta) * rr, Math.sin(theta) * rr, z);
+                const n = p.clone().normalize();
+                obj.quaternion.setFromUnitVectors(UP, n);
+                obj.position.copy(p.addScaledVector(n, lift || 0));
+                return obj;
+            };
+
+            const world = new THREE.Group();
+            const sky = new THREE.Group();
+            scene.add(world, sky);
+
+            /* Planeta de caras planas con manchas de dos tonos */
+            const pg = new THREE.IcosahedronGeometry(PR, 3);
+            {
+                const p = pg.attributes.position, colr = [];
+                const a = new THREE.Color('#C6D4FB'), b = new THREE.Color('#D6D9FF'), c = new THREE.Color();
+                for (let i = 0; i < p.count; i += 3) {
+                    const x = (p.getX(i) + p.getX(i + 1) + p.getX(i + 2)) / 3, y = (p.getY(i) + p.getY(i + 1) + p.getY(i + 2)) / 3, zz = (p.getZ(i) + p.getZ(i + 1) + p.getZ(i + 2)) / 3;
+                    const n = Math.sin(x * 1.3 + zz * 0.9) + Math.sin(y * 1.7 - x * 0.8) + 0.6 * Math.sin(zz * 2.4 + y * 1.1);
+                    c.copy(n > 0.5 ? a : b);
+                    for (let k = 0; k < 3; k++) colr.push(c.r, c.g, c.b);
+                }
+                pg.setAttribute('color', new THREE.Float32BufferAttribute(colr, 3));
+            }
+            world.add(new THREE.Mesh(pg, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, flatShading: true })));
+
+            /* Carretera + marcas */
+            const road = new THREE.Mesh(new THREE.CylinderGeometry(PR + 0.02, PR + 0.02, 1.25, 48, 1, true), M(0xECEEF2, { side: THREE.DoubleSide }));
+            road.rotation.x = Math.PI / 2;
+            world.add(road);
+            const DASH_N = 30;
+            const dg = new THREE.BoxGeometry(0.3, 0.02, 0.1), dm = B(0x6D71C8);
+            for (let i = 0; i < DASH_N; i++) {
+                const a = (i / DASH_N) * TAU;
+                const m = new THREE.Mesh(dg, dm);
+                m.position.set(Math.cos(a) * (PR + 0.035), Math.sin(a) * (PR + 0.035), 0);
+                m.rotation.z = a + Math.PI / 2;
+                world.add(m);
+            }
+
+            const side = (i) => (i % 2 ? 1 : -1);
+            /* Árboles (copas poligonales de menta) */
+            const trunkG = new THREE.CylinderGeometry(0.06, 0.08, 0.26, 5), canopyG = new THREE.IcosahedronGeometry(1, 0);
+            const greens = [0x89BEB3, 0xB9DDD5, 0x4F8A7E].map(h => M(h));
+            for (let i = 0; i < 18; i++) {
+                const g = new THREE.Group();
+                const tr = new THREE.Mesh(trunkG, M(0x565D6B)); tr.position.y = 0.13; g.add(tr);
+                const c1 = new THREE.Mesh(canopyG, greens[i % 3]); c1.position.y = 0.58; c1.scale.set(0.34, 0.4, 0.34); g.add(c1);
+                const c2 = new THREE.Mesh(canopyG, greens[(i + 1) % 3]); c2.position.set(0.14, 0.9, 0.04); c2.scale.setScalar(0.19); g.add(c2);
+                g.scale.setScalar(0.62 + rnd('ts' + i) * 0.3);
+                world.add(place(g, rnd('tt' + i) * TAU, side(i) * (0.95 + rnd('tz' + i) * 1.15), -0.02));
+            }
+            /* Casitas */
+            for (let i = 0; i < 4; i++) {
+                const g = new THREE.Group();
+                const b = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.44, 0.44), M(0xffffff)); b.position.y = 0.22; g.add(b);
+                const rf = new THREE.Mesh(new THREE.ConeGeometry(0.44, 0.34, 4), M(0x4B4FA8)); rf.position.y = 0.6; rf.rotation.y = Math.PI / 4; g.add(rf);
+                const dr = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.2, 0.01), B(0xB4B8FF)); dr.position.set(0, 0.18, 0.221); g.add(dr);
+                g.scale.setScalar(0.7 + rnd('hs' + i) * 0.12);
+                world.add(place(g, (i / 4) * TAU + 0.5, side(i) * (1.1 + rnd('hz' + i) * 0.7), -0.02));
+            }
+            /* Rocas */
+            for (let i = 0; i < 7; i++) {
+                const r = new THREE.Mesh(canopyG, M(0xB6B9C6));
+                const s = 0.1 + rnd('rs' + i) * 0.1;
+                r.scale.set(s, s * 0.7, s);
+                world.add(place(r, rnd('rk' + i) * TAU, side(i) * (0.95 + rnd('rz' + i) * 1.2), 0));
+            }
+            /* Nubes (giran en sentido contrario) */
+            for (let i = 0; i < 4; i++) {
+                const g = new THREE.Group();
+                [[-0.35, 0, 0.22], [0, 0.1, 0.3], [0.38, 0, 0.2]].forEach(([x, y, rad]) => {
+                    const m = new THREE.Mesh(new THREE.IcosahedronGeometry(rad, 1), M(0xffffff));
+                    m.position.set(x, y, 0);
+                    g.add(m);
+                });
+                g.scale.setScalar(0.55 + rnd('cs' + i) * 0.25);
+                const theta = (i / 4) * TAU + 0.3, r = PR + 1.3 + rnd('cr' + i) * 0.4, zz = (rnd('cz' + i) - 0.5) * 2.0;
+                g.position.set(Math.cos(theta) * r, Math.sin(theta) * r, zz);
+                g.quaternion.setFromUnitVectors(UP, g.position.clone().normalize());
+                sky.add(g);
+            }
+
+            const car = makeCar(0x4B4FA8);
+            car.scale.setScalar(SCALE);
+            scene.add(car);
+            const WHEEL_TURNS = Math.round(PR / (WHEEL_R * SCALE));
+
+            return {
+                update(phase) {
+                    world.rotation.z = TAU * phase;
+                    sky.rotation.z = -TAU * phase;
+                    car.position.set(0, PR + 0.035 + Math.sin(phase * TAU * 12) * 0.012, 0);
+                    car.userData.setWheel(TAU * WHEEL_TURNS * phase);
+                    const sway = Math.sin(phase * TAU * 2) * 0.05;
+                    camera.position.set(0, 5.2 + sway, 14.0);
+                    camera.lookAt(0, 0.6, 0);
+                }
+            };
+        })();
+
+        /* ==========================================================
+           POST-PROCESO 8-BIT: baja resolución -> paleta fija + dithering + contorno
+           ========================================================== */
+        const PALETTE = [
+            0x1F2033, 0x35364C, 0x565D6B, 0x7C8094, 0xB6B9C6, 0xD8DBE6, 0xECEEF2, 0xFFFFFF,   // grises / tinta
+            0x2B2F78, 0x3A3E8C, 0x4B4FA8, 0x6D71C8, 0x9B9FF2, 0xB4B8FF, 0xD6D9FF,             // índigo / lavanda
+            0x9AB3F5, 0xC6D4FB,                                                                // azul claro
+            0xFFF6E6, 0xF8E7C6, 0xEBCB99, 0xE2B67A, 0xC98F4E, 0xF4C95D, 0xFBE3A0,             // crema / ámbar
+            0x4F8A7E, 0x89BEB3, 0xB9DDD5, 0xDCEFEA,                                            // menta
+            0xE05A7A, 0xFF6B6B, 0xE89AB4                                                        // rojo / coral
+        ].map(h => new THREE.Vector3((h >> 16 & 255) / 255, (h >> 8 & 255) / 255, (h & 255) / 255));
+
+        const rt = new THREE.WebGLRenderTarget(64, 64, {
+            minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: true
+        });
+        const quadScene = new THREE.Scene();
+        const quadCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+        const quadMat = new THREE.ShaderMaterial({
+            defines: { PAL_N: PALETTE.length },
+            uniforms: {
+                tex: { value: rt.texture },
+                res: { value: new THREE.Vector2(64, 64) },
+                pal: { value: PALETTE },
+                ink: { value: new THREE.Vector3(0x35 / 255, 0x36 / 255, 0x4C / 255) }
+            },
+            vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
+            fragmentShader: `
+                precision highp float;
+                uniform sampler2D tex; uniform vec2 res; uniform vec3 pal[PAL_N]; uniform vec3 ink;
+                varying vec2 vUv;
+                float b2(vec2 p) { p = mod(p, 2.0); return mod(2.0 * p.x + 3.0 * p.y, 4.0); }
+                float bayer4(vec2 p) { return (4.0 * b2(p) + b2(floor(p * 0.5))) / 16.0; }
+                vec3 snap(vec3 c) {
+                    vec3 best = pal[0]; float bd = 1e9;
+                    for (int i = 0; i < PAL_N; i++) {
+                        vec3 d = (c - pal[i]) * vec3(0.9, 1.0, 0.8);
+                        float dd = dot(d, d);
+                        if (dd < bd) { bd = dd; best = pal[i]; }
+                    }
+                    return best;
+                }
+                void main() {
+                    vec2 o = 1.0 / res;
+                    vec4 c = texture2D(tex, vUv);
+                    float th = (bayer4(floor(gl_FragCoord.xy)) + 0.5 / 16.0);
+                    float nb = max(max(texture2D(tex, vUv + vec2(o.x, 0.0)).a, texture2D(tex, vUv - vec2(o.x, 0.0)).a),
+                                   max(texture2D(tex, vUv + vec2(0.0, o.y)).a, texture2D(tex, vUv - vec2(0.0, o.y)).a));
+                    // contorno de sprite alrededor de las siluetas sólidas
+                    if (c.a < 0.6 && nb > 0.999) { gl_FragColor = vec4(ink, 1.0); return; }
+                    // transparencia tramada (sombras) o píxel opaco
+                    if (c.a < 0.95 && c.a <= th) { gl_FragColor = vec4(0.0); return; }
+                    vec3 rgb = c.rgb / max(c.a, 1e-4);
+                    vec3 srgb = pow(max(rgb, 0.0), vec3(1.0 / 2.2));
+                    srgb += (th - 0.5) * 0.11;
+                    gl_FragColor = vec4(snap(srgb), 1.0);
+                }`,
+            blending: THREE.NoBlending, depthTest: false, depthWrite: false
+        });
+        quadScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), quadMat));
+
+        function renderPixelArt() {
+            renderer.setRenderTarget(rt);
+            renderer.render(scene, camera);
+            renderer.setRenderTarget(null);
+            renderer.render(quadScene, quadCam);
+        }
+
+        /* ---------- Tamaño ---------- */
+        function resize() {
+            const cssW = host.clientWidth, cssH = host.clientHeight;
+            if (!cssW || !cssH) return;
+            const w = Math.max(48, Math.round(cssW / PIX)), h = Math.max(36, Math.round(cssH / PIX));
+            renderer.setSize(w, h, false);
+            rt.setSize(w, h);
+            quadMat.uniforms.res.value.set(w, h);
+            canvas.style.width = (w * PIX) + 'px';
+            canvas.style.height = (h * PIX) + 'px';
+            camera.aspect = w / h;
+            camera.updateProjectionMatrix();
+        }
+        new ResizeObserver(resize).observe(host);
+        resize();
+
+        function draw(i) {
+            S.update((i % FRAMES) / FRAMES);
+            renderPixelArt();
+        }
+
+        /* ---------- Bucle: solo corre mientras el overlay está visible ---------- */
+        let running = false, raf = 0, t0 = 0, lastIdx = -1;
+        function frame() {
+            if (!running) return;
+            raf = requestAnimationFrame(frame);
+            const idx = Math.floor((performance.now() - t0) / 1000 * FPS) % FRAMES;
+            if (idx === lastIdx) return;               // un cuadro nuevo cada 1/FPS s
+            lastIdx = idx;
+            draw(idx);
+        }
+        function setActive(active) {
+            if (active && !running) {
+                running = true;
+                t0 = performance.now();
+                lastIdx = -1;
+                resize();
+                raf = requestAnimationFrame(frame);
+            } else if (!active && running) {
+                running = false;
+                cancelAnimationFrame(raf);
+            }
+        }
+        new MutationObserver(() => setActive(overlay.classList.contains('is-visible')))
+            .observe(overlay, { attributes: true, attributeFilter: ['class'] });
+
+        // Dibuja un cuadro concreto del bucle (para pruebas)
+        window.__scene3d = { FRAMES, FPS, draw(i) { resize(); draw(i); } };
+
+        overlay.classList.add('has-3d');
+        draw(0);
+        setActive(overlay.classList.contains('is-visible'));
+    }
+})();
 
     </script>
 
+    <script>
+        // Variables inyectadas por la plataforma
+        const USER_ID = "{{1.user._id}}";
+        const FIRST_NAME = "{{1.user.first_name}}";
+
+        /* ---------- Bienvenida ---------- */
+        const now = new Date();
+        const hour = now.getHours();
+        const greeting = hour < 12 ? 'Buenos días' : hour < 19 ? 'Buenas tardes' : 'Buenas noches';
+        const name = FIRST_NAME.trim();
+
+        // textContent evita inyectar HTML desde el nombre
+        if (name) {
+            document.getElementById('greet').textContent = greeting + ',';
+            const nameEl = document.getElementById('name');
+            nameEl.textContent = name;
+            nameEl.hidden = false;
+        } else {
+            document.getElementById('greet').textContent = greeting;
+        }
+
+        /* ---------- Fecha ---------- */
+        const fmt = (opts) => now.toLocaleDateString('es-MX', opts).replace('.', '');
+        document.getElementById('date-day').textContent = now.getDate();
+        document.getElementById('date-rest').textContent = fmt({ month: 'short' }) + ' · ' + fmt({ weekday: 'short' });
+
+        /* ---------- Iconos ---------- */
+        const ICON_CAL = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"></rect><path d="M3.5 10h17M8 3v4M16 3v4"></path></svg>';
+        const ICON_CHECK = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M8.5 12.5l2.4 2.4 4.6-5"></path></svg>';
+        const ICON_CAL_VIEW = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"></rect><path d="M3.5 10h17M8 3v4M16 3v4"></path><path d="M8 15.5s1.6-2.5 4-2.5 4 2.5 4 2.5-1.6 2.5-4 2.5-4-2.5-4-2.5z"></path><circle cx="12" cy="15.5" r=".8"></circle></svg>';
+        const ICON_BTL = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h3l8 4V6L7 10H4z"></path><path d="M18 9.5a3.5 3.5 0 0 1 0 5"></path><path d="M7 14l1.2 5h2.3L9.5 15.6"></path></svg>';
+        const ICON_BTL_GENERAL = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"></rect><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"></rect><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"></rect><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"></rect></svg>';
 
 
+        const ARROW = '<svg class="arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>';
+        const SPIN = '<svg class="spin" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke-opacity=".3"></circle><path d="M21 12a9 9 0 0 0-9-9"></path></svg>';
+
+        /* ---------- Opciones del menú ---------- */
+        const OPTIONS = [
+            {
+                key: 'calendario edicion',
+                label: 'Calendario edicion',
+                hint: 'Gestiona las guardias de tus asesores de venta',
+                icon: ICON_CAL,
+                endpoint: 'https://portal.crm.walcu.com/endpoints/famous-rising-victory/calendariomenuprueba'
+            },
+            {
+                key: 'calendario_vista',
+                label: 'Calendario vista',
+                hint: 'Consulta la vista general del calendario',
+                icon: ICON_CAL_VIEW,
+                endpoint: 'https://portal.crm.walcu.com/endpoints/famous-rising-victory/calendariogeneralmenu',
+                noTimeout: true
+                        },
+            {
+                key: 'btl edicion',
+                label: 'BTL edicion',
+                hint: 'Gestiona las guardias de BTL',
+                icon: ICON_BTL,
+                endpoint: 'https://portal.crm.walcu.com/endpoints/famous-rising-victory/calendariobtl'
+            },
+            {
+                key: 'btl_vista',
+                label: 'BTL vista',
+                hint: 'Consulta la vista general de BTL',
+                icon: ICON_BTL_GENERAL,
+                endpoint: 'https://portal.crm.walcu.com/endpoints/famous-rising-victory/btlgeneral'
+            },{
+                key: 'seguimiento_correcto',
+                label: 'Seguimiento correcto',
+                hint: 'Actualiza el seguimiento correcto del centro requerido',
+                icon: ICON_CHECK,
+                endpoint: 'https://portal.crm.walcu.com/endpoints/famous-rising-victory/menusc-prueba'
+            }
+        ];
+
+        /* ---------- Estado y render ---------- */
+        const menuEl = document.getElementById('menu');
+        const errorEl = document.getElementById('error');
+        const errorTextEl = document.getElementById('error-text');
+        const wizardOverlay = document.getElementById('wizard-overlay');
+        const wizardStatus = document.getElementById('wizard-status');
+        const rows = [];
+        let isLoading = false;
+
+        function setLoading(active, activeRow) {
+            isLoading = active;
+            menuEl.classList.toggle('is-busy', active);
+            menuEl.setAttribute('aria-busy', String(active));
+
+            if (active && activeRow) {
+                wizardStatus.textContent = `Cargando ${activeRow.option.label}`;
+                wizardOverlay.classList.add('is-visible');
+                wizardOverlay.setAttribute('aria-hidden', 'false');
+            } else {
+                wizardOverlay.classList.remove('is-visible');
+                wizardOverlay.setAttribute('aria-hidden', 'true');
+            }
+
+            rows.forEach(row => {
+                const isActive = active && row === activeRow;
+                row.btn.disabled = active;
+                row.btn.classList.toggle('is-active', isActive);
+            });
+        }
+
+        function showError(text) {
+            errorTextEl.textContent = text;
+            errorEl.classList.add('is-visible');
+        }
+
+        /* La pantalla de carga dura al menos 3 segundos, pase lo que pase */
+        const MIN_LOADING_MS = 3000;
+        const waitMinimum = (startedAt) => {
+            const left = MIN_LOADING_MS - (performance.now() - startedAt);
+            return left > 0 ? new Promise(r => setTimeout(r, left)) : Promise.resolve();
+        };
+
+        async function handleOption(row) {
+            if (isLoading) return;
+
+            errorEl.classList.remove('is-visible');
+            setLoading(true, row);
+            const startedAt = performance.now();
+
+            const hasTimeout = !row.option.noTimeout;
+            const controller = hasTimeout ? new AbortController() : null;
+            const timeoutId = hasTimeout
+                ? setTimeout(() => controller.abort(), 60000) // Máximo 1 minuto (60,000 ms)
+                : null;
+
+            try {
+                const fetchOptions = {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id: USER_ID })
+                };
+
+                if (controller) {
+                    fetchOptions.signal = controller.signal;
+                }
+
+                const response = await fetch(row.option.endpoint, fetchOptions);
+
+                if (timeoutId) clearTimeout(timeoutId);
+                await waitMinimum(startedAt);
+
+                // Respuesta 418: se cierra el modal
+                if (response.status === 418) {
+                    walcu.cancel();
+                    return;
+                }
+
+                setLoading(false);
+                showError(`El servidor respondió con el código ${response.status}. Intenta de nuevo.`);
+            } catch (err) {
+                if (timeoutId) clearTimeout(timeoutId);
+                await waitMinimum(startedAt);
+                setLoading(false);
+                if (err.name === 'AbortError') {
+                    showError('La solicitud tardó más de 1 minuto. Intenta de nuevo.');
+                } else {
+                    showError('No se pudo conectar con el servidor. Revisa tu conexión e intenta de nuevo.');
+                }
+                console.error(err);
+            }
+        }
+
+        OPTIONS.forEach((option, i) => {
+            const li = document.createElement('li');
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'row';
+            btn.innerHTML = `
+                <span class="num">${String(i + 1).padStart(2, '0')}</span>
+                <span class="ico">${option.icon}</span>
+                <span>
+                    <span class="label">${option.label}</span>
+                    <span class="hint">${option.hint}</span>
+                </span>
+                <span class="go">${ARROW}${SPIN}</span>`;
+
+            const row = { option, btn };
+            rows.push(row);
+
+            btn.addEventListener('click', () => handleOption(row));
+            li.appendChild(btn);
+            menuEl.appendChild(li);
+        });
+    </script>
 </body>
-
-
-
 </html>
