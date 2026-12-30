@@ -1,0 +1,2017 @@
+<!doctype html>
+
+<html lang="es">
+
+  <head>
+
+    <meta charset="UTF-8" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Calendario de BTL</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+    <link
+
+      href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap"
+
+      rel="stylesheet"
+
+    />
+
+    <style>
+
+      :root {
+
+        --ink: #35364c;
+
+        --ink-hover: #2a2b3d;
+
+        --ink-soft: #6a6c82;
+
+        --panel: #eceef2;
+
+        --line: #b6b6b6;
+
+        --line-soft: #d5d8df;
+
+        --paper: #ffffff;
+
+        --day: #f0d58a;
+
+        --pending: #b26a00;
+
+        --weekend: #7b2d4a;
+
+        /* Colores chillones por BTL 1..5 */
+
+        --v0: #ff2e88; --v1: #00c8ff; --v2: #ffe100; --v3: #33e85a; --v4: #ff8a00;
+
+      }
+
+
+
+      * { box-sizing: border-box; }
+
+
+
+      body {
+
+        font-family: "Hanken Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI",
+
+          Roboto, Helvetica, Arial, sans-serif;
+
+        background-color: var(--paper);
+
+        color: var(--ink);
+
+        margin: 0;
+
+        padding: 0;
+
+        display: flex;
+
+        align-items: stretch;
+
+        min-height: 100vh;
+
+      }
+
+      .main-container {
+
+        width: 100%;
+
+        max-width: 100%;
+
+        display: flex;
+
+        gap: 0;
+
+        align-items: stretch;
+
+        min-height: 100vh;
+
+      }
+
+
+
+      /* Panel izquierdo: usuario, leyendas y envío */
+
+      .sidebar-column {
+
+        order: -1;
+
+        flex: 0 0 300px;
+
+        display: flex;
+
+        flex-direction: column;
+
+        justify-content: space-between;
+
+        background: var(--panel);
+
+        border-right: 1px solid var(--line);
+
+        padding: 32px 24px;
+
+      }
+
+      .sidebar-top { display: flex; flex-direction: column; gap: 16px; }
+
+      .sidebar-bottom { padding-top: 24px; }
+
+      #header-subtitle {
+
+        color: var(--ink-soft);
+
+        font-size: 0.82rem;
+
+        font-weight: 500;
+
+        line-height: 1.4;
+
+        margin-top: -6px;
+
+      }
+
+      .selected-count { color: var(--ink); font-size: 0.95rem; font-weight: 700; }
+
+      .legends-header-row {
+
+        font-size: 0.78rem;
+
+        font-weight: 600;
+
+        color: var(--ink-soft);
+
+        display: flex;
+
+        justify-content: space-between;
+
+        align-items: center;
+
+        margin-top: 8px;
+
+        border-top: 1px solid var(--line);
+
+        padding-top: 16px;
+
+      }
+
+      .legends-container { display: flex; flex-direction: column; gap: 2px; }
+
+      .legend-item {
+
+        font-size: 0.88rem;
+
+        color: var(--ink);
+
+        display: flex;
+
+        justify-content: space-between;
+
+        align-items: center;
+
+      }
+
+      .legend-item.user {
+
+        cursor: pointer;
+
+        padding: 8px 10px;
+
+        margin: 0 -10px;
+
+        border-radius: 6px;
+
+        border-left: 3px solid transparent;
+
+        transition: background-color 0.15s ease;
+
+      }
+
+      .legend-item.user:hover { background-color: rgba(53, 54, 76, 0.07); }
+
+      .legend-item.user:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+
+      .legend-item.user.active {
+
+        background-color: #fff;
+
+        border-left-color: var(--ink);
+
+        font-weight: 700;
+
+        box-shadow: 0 1px 2px rgba(53, 54, 76, 0.08);
+
+      }
+
+      .legend-item.dirty > span:first-child::after {
+
+        content: " •";
+
+        color: var(--pending);
+
+        font-weight: 700;
+
+      }
+
+      .legend-item.btl, .legend-item.key { padding: 5px 0; }
+
+      .legend-item .lead { display: flex; align-items: center; gap: 10px; }
+
+      .swatch { width: 12px; height: 12px; border-radius: 3px; flex: none; }
+
+      .swatch.sw0 { background: var(--v0); } .swatch.sw1 { background: var(--v1); }
+
+      .swatch.sw2 { background: var(--v2); } .swatch.sw3 { background: var(--v3); }
+
+      .swatch.sw4 { background: var(--v4); }
+
+      .swatch { box-shadow: inset 0 0 0 1px rgba(53, 54, 76, 0.15); }
+
+      .swatch.gm { background: var(--day); box-shadow: inset 0 0 0 1px rgba(53, 54, 76, 0.2); }
+
+      .swatch.gv { background: var(--ink); }
+
+      .swatch.gi { background: var(--weekend); }
+
+      .legend-count { font-weight: 700; font-variant-numeric: tabular-nums; }
+
+      #pendingInfo { color: var(--pending); font-size: 0.78rem; font-weight: 600; line-height: 1.4; }
+
+      .demo-note {
+
+        font-size: 0.78rem; font-weight: 600; line-height: 1.4; color: var(--pending);
+
+        border: 1px dashed var(--pending); border-radius: 6px; padding: 8px 10px;
+
+      }
+
+
+
+      /* Selector de usuario */
+
+      .user-picker { display: flex; flex-direction: column; gap: 6px; }
+
+      .user-picker label { color: var(--ink-soft); font-size: 0.78rem; font-weight: 600; }
+
+      #userSelect {
+
+        appearance: none;
+
+        -webkit-appearance: none;
+
+        width: 100%;
+
+        font-family: inherit;
+
+        font-size: 1.1rem;
+
+        font-weight: 700;
+
+        letter-spacing: -0.02em;
+
+        color: var(--ink);
+
+        background-color: #fff;
+
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2335364c' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+
+        background-repeat: no-repeat;
+
+        background-position: right 12px center;
+
+        border: 1px solid var(--line);
+
+        border-radius: 6px;
+
+        padding: 11px 34px 11px 12px;
+
+        cursor: pointer;
+
+        transition: border-color 0.2s ease;
+
+      }
+
+      #userSelect:hover { border-color: var(--ink); }
+
+      #userSelect:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-color: var(--ink); }
+
+      #userSelect:disabled { cursor: not-allowed; color: var(--ink-soft); }
+
+
+
+      /* Panel derecho: calendario */
+
+      .calendar-column { flex: 1; min-width: 0; padding: 32px 36px; background: var(--paper); }
+
+      #calendar { background: var(--paper); width: 100%; }
+
+      .fc {
+
+        --fc-border-color: var(--line-soft);
+
+        --fc-button-bg-color: transparent;
+
+        --fc-button-border-color: transparent;
+
+        --fc-button-text-color: var(--ink);
+
+        --fc-button-hover-bg-color: rgba(53, 54, 76, 0.08);
+
+        --fc-button-hover-border-color: transparent;
+
+        --fc-button-active-bg-color: rgba(53, 54, 76, 0.14);
+
+        --fc-button-active-border-color: transparent;
+
+        --fc-today-bg-color: transparent;
+
+        font-size: 0.9rem;
+
+      }
+
+      .fc .fc-button-primary:focus { box-shadow: 0 0 0 2px var(--ink); }
+
+      .fc-toolbar-title {
+
+        font-size: 1.5rem !important;
+
+        font-weight: 700;
+
+        letter-spacing: -0.02em;
+
+        color: var(--ink);
+
+        text-transform: capitalize;
+
+      }
+
+      .fc-col-header-cell-cushion {
+
+        font-weight: 600;
+
+        color: var(--ink-soft);
+
+        text-transform: capitalize;
+
+        font-size: 0.82rem;
+
+        padding-bottom: 12px !important;
+
+      }
+
+      .fc-daygrid-day { height: 132px !important; }
+
+      .fc-daygrid-day-frame { position: relative; height: 100%; display: flex; flex-direction: column; }
+
+      .fc-daygrid-day-top {
+
+        flex-direction: row !important;
+
+        justify-content: flex-end;
+
+        padding: 6px 8px;
+
+        z-index: 3;
+
+        pointer-events: none;
+
+      }
+
+      .fc-daygrid-day-number {
+
+        font-size: 0.85rem;
+
+        font-weight: 600;
+
+        color: var(--ink);
+
+        background: rgba(255, 255, 255, 0.92);
+
+        padding: 2px 6px;
+
+        border-radius: 4px;
+
+      }
+
+      .fc-day-today .fc-daygrid-day-number { background: var(--ink); color: #fff; }
+
+      .fc-day-other .fc-daygrid-day-number { opacity: 0.15; }
+
+
+
+      /* Contenedor de la celda */
+
+      .split-day-container {
+
+        position: absolute;
+
+        top: 0; left: 0;
+
+        width: 100%; height: 100%;
+
+        z-index: 2;
+
+        overflow: hidden;
+
+        border-radius: 4px;
+
+      }
+
+      /* Diagonal que separa matutino (arriba-izq) y vespertino (abajo-der) */
+
+      .split-day-container::after {
+
+        content: "";
+
+        position: absolute;
+
+        inset: 0;
+
+        pointer-events: none;
+
+        z-index: 3;
+
+        background: linear-gradient(to top left, transparent calc(50% - 0.5px), var(--line) 50%, transparent calc(50% + 0.5px));
+
+      }
+
+      .half {
+
+        position: absolute;
+
+        inset: 0;
+
+        display: flex;
+
+        flex-direction: column;
+
+        gap: 3px;
+
+        padding: 8px;
+
+        transition: background-color 0.2s ease, filter 0.2s ease;
+
+      }
+
+      .half.m { clip-path: polygon(0 0, 100% 0, 0 100%); align-items: flex-start; }
+
+      .half.v {
+
+        clip-path: polygon(100% 0, 100% 100%, 0 100%);
+
+        align-items: flex-end;
+
+        justify-content: flex-end;
+
+        text-align: right;
+
+      }
+
+      .half.free { cursor: pointer; }
+
+      .half.free:hover { background-color: rgba(53, 54, 76, 0.07); }
+
+      .half.off { background-color: #e1e3e9; opacity: 0.85; cursor: not-allowed; }
+
+      .half.set:hover { filter: brightness(0.95); }
+
+      .half.s-0 { background-color: var(--v0); }
+
+      .half.s-1 { background-color: var(--v1); }
+
+      .half.s-2 { background-color: var(--v2); }
+
+      .half.s-3 { background-color: var(--v3); }
+
+      .half.s-4 { background-color: var(--v4); }
+
+      .fc-daygrid-day:has(.split-day-container.all-off) .fc-daygrid-day-number { opacity: 0.35; }
+
+
+
+      /* Guardias existentes: triángulos (solo lectura) */
+
+      .half-triangle { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; flex-direction: column; padding: 8px; gap: 3px; }
+
+      .half-triangle.day-shift { clip-path: polygon(0 0, 100% 0, 0 100%); align-items: flex-start; background-color: var(--day); }
+
+      .half-triangle.night-shift {
+
+        clip-path: polygon(100% 0, 100% 100%, 0 100%);
+
+        align-items: flex-end;
+
+        justify-content: flex-end;
+
+        text-align: right;
+
+        background-color: var(--ink);
+
+      }
+
+      .shift-badge {
+
+        background: #ffffff !important;
+
+        color: var(--ink) !important;
+
+        font-size: 0.65rem;
+
+        font-weight: 700;
+
+        padding: 2px 6px;
+
+        border-radius: 4px;
+
+        letter-spacing: 0.03em;
+
+        box-shadow: 0 0 0 1px rgba(53, 54, 76, 0.16), 0 1px 3px rgba(53, 54, 76, 0.2);
+
+        white-space: nowrap;
+
+      }
+
+      .guardia-center {
+
+        position: absolute;
+
+        top: 50%; left: 50%;
+
+        transform: translate(-50%, -50%);
+
+        z-index: 4;
+
+        width: 70px; height: 70px;
+
+        background-color: var(--weekend);
+
+        border: 2px solid #ffffff;
+
+        border-radius: 12px;
+
+        box-shadow: 0 0 0 1px var(--line-soft), 0 3px 6px rgba(53, 54, 76, 0.15);
+
+        display: flex;
+
+        align-items: center;
+
+        justify-content: center;
+
+        padding: 4px;
+
+      }
+
+
+
+      /* BTL asignados */
+
+      .btl-pill {
+
+        background: #fff;
+
+        color: var(--ink);
+
+        font-size: 0.74rem;
+
+        font-weight: 700;
+
+        padding: 4px 9px;
+
+        border-radius: 4px;
+
+        letter-spacing: 0.01em;
+
+        max-width: 100%;
+
+        overflow: hidden;
+
+        text-overflow: ellipsis;
+
+        white-space: nowrap;
+
+        box-shadow: 0 1px 3px rgba(53, 54, 76, 0.25);
+
+      }
+
+      .shift-badge.c0 { background: var(--v0) !important; } .shift-badge.c1 { background: var(--v1) !important; }
+
+      .shift-badge.c2 { background: var(--v2) !important; } .shift-badge.c3 { background: var(--v3) !important; }
+
+      .shift-badge.c4 { background: var(--v4) !important; }
+
+      .others { display: flex; flex-wrap: wrap; gap: 3px; max-width: 100%; }
+
+      .half.v .others { justify-content: flex-end; }
+
+
+
+      /* Selector flotante de BTL */
+
+      .pop {
+
+        position: fixed;
+
+        z-index: 50;
+
+        width: 250px;
+
+        background: #fff;
+
+        border: 1px solid var(--line);
+
+        border-radius: 6px;
+
+        box-shadow: 0 10px 30px rgba(53, 54, 76, 0.22);
+
+        padding: 8px;
+
+        display: none;
+
+      }
+
+      .pop.show { display: block; }
+
+      .pop h3 { margin: 4px 8px 8px; font-size: 0.82rem; font-weight: 700; text-transform: capitalize; }
+
+      .pop-opt {
+
+        width: 100%;
+
+        display: grid;
+
+        grid-template-columns: 12px 1fr 16px;
+
+        align-items: center;
+
+        gap: 10px;
+
+        text-align: left;
+
+        font-family: inherit;
+
+        font-size: 0.88rem;
+
+        font-weight: 600;
+
+        color: var(--ink);
+
+        background: transparent;
+
+        border: 0;
+
+        border-left: 3px solid transparent;
+
+        border-radius: 6px;
+
+        padding: 8px 10px;
+
+        cursor: pointer;
+
+      }
+
+      .pop-opt:hover { background: rgba(53, 54, 76, 0.07); }
+
+      .pop-opt.on { background: var(--panel); border-left-color: var(--ink); font-weight: 700; }
+
+      .pop-opt small { grid-column: 2 / 4; font-weight: 500; font-size: 0.72rem; color: var(--ink-soft); margin-top: -4px; }
+
+      .pop-clear {
+
+        width: 100%; margin-top: 4px; padding: 8px; border: 0; background: transparent;
+
+        font-family: inherit; font-size: 0.8rem; font-weight: 600; color: var(--weekend);
+
+        cursor: pointer; border-radius: 6px;
+
+      }
+
+      .pop-clear:hover { background: rgba(123, 45, 74, 0.08); }
+
+
+
+      .toast {
+
+        position: fixed; left: 50%; bottom: 24px;
+
+        transform: translateX(-50%) translateY(16px);
+
+        background: var(--ink); color: #fff;
+
+        font-size: 0.85rem; font-weight: 600;
+
+        padding: 10px 16px; border-radius: 6px;
+
+        opacity: 0; pointer-events: none; transition: 0.2s; z-index: 60; max-width: 90vw;
+
+      }
+
+      .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+
+
+      /* Botón, spinner y palomita */
+
+      .btn-submit {
+
+        background-color: var(--ink);
+
+        color: #fff;
+
+        border: none;
+
+        border-radius: 6px;
+
+        width: 100%;
+
+        padding: 14px;
+
+        font-family: inherit;
+
+        font-size: 0.92rem;
+
+        font-weight: 600;
+
+        cursor: pointer;
+
+        transition: background-color 0.2s ease;
+
+        display: flex;
+
+        justify-content: center;
+
+        align-items: center;
+
+        height: 48px;
+
+      }
+
+      .btn-submit:hover:not(:disabled) { background-color: var(--ink-hover); }
+
+      .btn-submit:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+      .btn-submit:disabled { cursor: not-allowed; opacity: 0.85; }
+
+      .spinner {
+
+        width: 20px; height: 20px;
+
+        border: 3px solid rgba(255, 255, 255, 0.3);
+
+        border-radius: 50%;
+
+        border-top-color: #fff;
+
+        animation: spin 0.8s linear infinite;
+
+      }
+
+      @keyframes spin { to { transform: rotate(360deg); } }
+
+      .success-checkmark { display: inline-block; font-size: 1.1rem; color: #4ade80; font-weight: bold; }
+
+
+
+      @media (max-width: 900px) {
+
+        .main-container { flex-direction: column; }
+
+        .sidebar-column { flex: 0 0 auto; border-right: none; border-bottom: 1px solid var(--line); }
+
+        .calendar-column { padding: 20px 12px; }
+
+      }
+
+      @media (max-width: 768px) {
+
+        .guardia-center { width: 50px; height: 50px; border-radius: 8px; }
+
+      }
+
+    </style>
+
+  </head>
+
+
+
+  <body>
+
+    <div class="main-container">
+
+      <!-- Calendario -->
+
+      <div class="calendar-column"><div id="calendar"></div></div>
+
+
+
+      <!-- Panel lateral -->
+
+      <div class="sidebar-column">
+
+        <div class="sidebar-top">
+
+          <div class="user-picker">
+
+            <label for="userSelect">BTL de</label>
+
+            <select id="userSelect"></select>
+
+          </div>
+
+          <div id="header-subtitle"></div>
+
+          <div id="demoNote" class="demo-note" style="display:none;">
+
+            Modo demostración: no se recibieron datos reales y el envío está desactivado.
+
+          </div>
+
+          <div id="selectedCount" class="selected-count">BTL colocados: 0</div>
+
+          <div id="pendingInfo" style="display:none;"></div>
+
+
+
+          <div class="legends-container" id="legendsContainer"></div>
+
+
+
+          <div class="legends-header-row" style="margin-top:0;"><span>BTL</span> <span>Turnos</span></div>
+
+          <div class="legends-container" id="btlLegend"></div>
+
+
+
+        </div>
+
+
+
+        <div class="sidebar-bottom">
+
+          <button id="submitBtn" class="btn-submit"><span>Enviar</span></button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+
+    <div class="pop" id="pop"></div>
+
+    <div class="toast" id="toast"></div>
+
+
+
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/locales/es.global.min.js"></script>
+
+    <script>
+
+      document.addEventListener("DOMContentLoaded", function () {
+
+        /* ===================== CONFIGURACIÓN ===================== */
+
+        const CONFIG = {
+
+          ENDPOINT: "https://portal.crm.walcu.com/endpoints/famous-rising-victory/btl",
+
+          // Mes al que pertenecen los días de BTL1..BTL5: "actual" | "siguiente"
+
+          BTL_MES: "actual",
+
+          // true: un día solo admite un BTL (elegir otro reemplaza al anterior)
+
+          UN_BTL_POR_DIA: true,
+
+          REQUEST_TIMEOUT_MS: 120000
+
+        };
+
+
+
+        const rawDataString = String.raw`{{rgvzq.text.value}}`.trim();
+
+        const UNRESOLVED = rawDataString.indexOf("{" + "{") !== -1;
+
+
+
+        const DEMO = [
+
+          { id: "demo-1", Nombre: "Ana López", gd: "1,2,3,15", gn: "8,9", git: "20", gdm: "4,5", gnm: "10", gitm: "",
+
+            NombresBTL: "Norte,Centro,Sur,Occidente,Oriente", BTL1: "12,13", BTL2: "", BTL3: "25", BTL4: "", BTL5: "" },
+
+          { id: "demo-2", Nombre: "Luis Pérez", gd: "10,11", gn: "", git: "", gdm: "", gnm: "", gitm: "",
+
+            NombresBTL: "Norte,Centro,Sur,Occidente,Oriente", BTL1: "", BTL2: "18", BTL3: "", BTL4: "", BTL5: "" }
+
+        ];
+
+
+
+        // Lector tolerante: arreglo, objeto, objetos pegados, comillas escapadas (&quot;), comas sobrantes
+
+        const parseProfilesData = (raw) => {
+
+          if (!raw) return [];
+
+          let text = raw.trim();
+
+          // Payload escapado: "{\"id\":\"x\"}, {...}"  ->  {"id":"x"}, {...}
+
+          if (/^\s*"?\s*[\[{]\s*\\"/.test(text)) {
+
+            text = text.replace(/^\s*"\s*/, "").replace(/\s*"\s*$/, "").replace(/\\"/g, '"');
+
+          }
+
+          // Clave mal formada: ""BTL4:"" -> "BTL4":""
+
+          text = text.replace(/""([A-Za-z_0-9]+):"/g, '"$1":"');
+
+          if (/&quot;|&#34;/.test(text)) {
+
+            text = text.replace(/&quot;|&#34;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&amp;/g, "&");
+
+          }
+
+          const tryParse = (t) => {
+
+            try {
+
+              let v = JSON.parse(t);
+
+              if (typeof v === "string") v = JSON.parse(v);
+
+              return Array.isArray(v) ? v : [v];
+
+            } catch (e) { return null; }
+
+          };
+
+          const repair = (t) =>
+
+            t
+
+              .replace(/("[A-Za-z_0-9]+"\s*:\s*"[^"]*),\s*("(?:id|_id)"\s*:)/g, '$1",$2')
+
+              .replace(/,\s*([}\]])/g, "$1")
+
+              .replace(/("(?:id|_id)"\s*:\s*)([^"\s,}\[{][^,}\s]*)/g, (m, k, v) =>
+
+                /^(null|true|false)$/.test(v) ? m : k + '"' + v + '"'
+
+              );
+
+          const splitObjects = (t) => {
+
+            const out = [];
+
+            let depth = 0, start = -1, inStr = false, esc = false;
+
+            for (let i = 0; i < t.length; i++) {
+
+              const c = t[i];
+
+              if (inStr) {
+
+                if (esc) esc = false;
+
+                else if (c === "\\") esc = true;
+
+                else if (c === '"') inStr = false;
+
+                continue;
+
+              }
+
+              if (c === '"') { inStr = true; continue; }
+
+              if (c === "{") { if (depth === 0) start = i; depth++; }
+
+              else if (c === "}") {
+
+                depth--;
+
+                if (depth === 0 && start >= 0) { out.push(t.slice(start, i + 1)); start = -1; }
+
+                if (depth < 0) depth = 0;
+
+              }
+
+            }
+
+            return out;
+
+          };
+
+          const attempts = (t) =>
+
+            tryParse(t) || tryParse("[" + t + "]") || tryParse("[" + t.replace(/\}\s*\{/g, "},{") + "]");
+
+          let result = attempts(text);
+
+          if (result) return result;
+
+          text = repair(text);
+
+          result = attempts(text);
+
+          if (result) return result;
+
+          result = [];
+
+          splitObjects(text).forEach((obj) => {
+
+            const parsed = tryParse(obj);
+
+            if (parsed) result.push(...parsed);
+
+            else console.error("No se pudo leer este bloque de datos:", obj);
+
+          });
+
+          return result;
+
+        };
+
+
+
+        let parsedProfiles = [];
+
+        if (UNRESOLVED) parsedProfiles = DEMO;
+
+        else {
+
+          try { parsedProfiles = parseProfilesData(rawDataString); }
+
+          catch (e) { console.error("Error al leer los datos de usuarios:", e); }
+
+        }
+
+
+
+        /* ===================== PERFILES ===================== */
+
+        const getInitials = (name) => {
+
+          if (!name || name.trim() === "") return "US";
+
+          return name.trim().split(" ").filter((w) => w.length > 0).map((w) => w[0].toUpperCase()).join("");
+
+        };
+
+        const pick = (p, ...keys) => {
+
+          for (const k of keys) if (p[k] !== undefined && p[k] !== null) return p[k];
+
+          return undefined;
+
+        };
+
+        // Días únicos y válidos (1-31): "3,,4,4" -> ["3","4"]
+
+        const splitDays = (v) =>
+
+          v === undefined || v === null
+
+            ? []
+
+            : Array.from(new Set(
+
+                String(v).split(",").map((d) => d.trim()).filter((d) => /^\d{1,2}$/.test(d))
+
+                  .map((d) => String(parseInt(d, 10))).filter((d) => +d >= 1 && +d <= 31)
+
+              ));
+
+        const cleanText = (v) => {
+
+          const s = String(v ?? "").trim();
+
+          return !s || s.indexOf("{" + "{") !== -1 || /^(null|undefined)$/i.test(s) ? "" : s;
+
+        };
+
+        const numSort = (a, b) => Number(a) - Number(b);
+
+        const sortedArr = (set) => Array.from(set).sort(numSort);
+
+
+
+        const profiles = parsedProfiles
+
+          .filter((p) => p && typeof p === "object")
+
+          .map((p, idx) => {
+
+            const rawId = pick(p, "id", "_id", "user_id", "userId");
+
+            const id = rawId === undefined || rawId === null ? ""
+
+              : typeof rawId === "object" ? String(rawId.$oid ?? rawId._id ?? rawId.id ?? "")
+
+              : String(rawId).trim();
+
+            const nombre = cleanText(pick(p, "Nombre", "nombre")).replace(/\b(undefined|null)\b/gi, "").trim() || "Usuario " + (idx + 1);
+
+            const prof = {
+
+              id, nombre, raw: p,
+
+              iniciales: getInitials(nombre),
+
+              namesRaw: cleanText(pick(p, "NombresBTL", "nombresBTL", "nombtl")),
+
+              // Matutino (BTLn) y vespertino (BTLnV)
+
+              btl: [1, 2, 3, 4, 5].map((n) => new Set(splitDays(pick(p, "BTL" + n, "btl" + n)))),
+
+              btlV: [1, 2, 3, 4, 5].map((n) => new Set(splitDays(pick(p, "BTL" + n + "V", "btl" + n + "v")))),
+
+              g: {
+
+                cur:  { m: new Set(splitDays(p.gd)),  v: new Set(splitDays(p.gn)),  i: new Set(splitDays(p.git)) },
+
+                next: { m: new Set(splitDays(p.gdm)), v: new Set(splitDays(p.gnm)), i: new Set(splitDays(p.gitm)) }
+
+              },
+
+              status: "idle",
+
+              saved: ""
+
+            };
+
+            return prof;
+
+          });
+
+
+
+        // Los nombres de BTL son los mismos para todos los usuarios:
+
+        // se toman del primer usuario que los traiga.
+
+        const BTL_NAMES = (() => {
+
+          const src = profiles.find((p) => p.namesRaw);
+
+          const names = src ? src.namesRaw.split(",").map((s) => s.trim()) : [];
+
+          return [0, 1, 2, 3, 4].map((i) => names[i] || "BTL " + (i + 1));
+
+        })();
+
+
+
+        const snapshotOf = (prof) => JSON.stringify([prof.btl.map(sortedArr), prof.btlV.map(sortedArr)]);
+
+        const slotSets = (prof, slot) => (slot === "m" ? prof.btl : prof.btlV);
+
+        const SLOT_LABEL = { m: "Matutino", v: "Vespertino" };
+
+        profiles.forEach((prof) => { prof.saved = snapshotOf(prof); });
+
+        const isDirty = (prof) => snapshotOf(prof) !== prof.saved;
+
+
+
+        /* ===================== REFERENCIAS DOM ===================== */
+
+        const legendsContainer = document.getElementById("legendsContainer");
+
+        const btlLegend = document.getElementById("btlLegend");
+
+        const selectedCount = document.getElementById("selectedCount");
+
+        const userSelect = document.getElementById("userSelect");
+
+        const headerSubtitle = document.getElementById("header-subtitle");
+
+        const submitBtn = document.getElementById("submitBtn");
+
+        const pendingInfo = document.getElementById("pendingInfo");
+
+        const popEl = document.getElementById("pop");
+
+        const toastEl = document.getElementById("toast");
+
+        const calendarEl = document.getElementById("calendar");
+
+        if (UNRESOLVED) document.getElementById("demoNote").style.display = "";
+
+
+
+        const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+
+
+        /* ===================== FECHAS Y MESES ===================== */
+
+        const now = new Date();
+
+        const CUR = { y: now.getFullYear(), m: now.getMonth() };
+
+        const nd = new Date(CUR.y, CUR.m + 1, 1);
+
+        const NEXT = { y: nd.getFullYear(), m: nd.getMonth() };
+
+        const BTL_KIND = CONFIG.BTL_MES === "siguiente" ? "next" : "cur";
+
+        const MONTHS = { cur: CUR, next: NEXT };
+
+        const kindOf = (d) => {
+
+          if (d.getFullYear() === CUR.y && d.getMonth() === CUR.m) return "cur";
+
+          if (d.getFullYear() === NEXT.y && d.getMonth() === NEXT.m) return "next";
+
+          return null;
+
+        };
+
+        const monthName = (mo) => new Date(mo.y, mo.m, 1).toLocaleDateString("es-MX", { month: "long" });
+
+
+
+        let selectedIndex = -1;
+
+        const getSelectedProfile = () => profiles[selectedIndex] || null;
+
+        const guardiaLabels = { m: "Matutina", v: "Vespertina", i: "Intermedia" };
+
+        const guardiasOn = (prof, kind, day) => ["m", "v", "i"].filter((k) => prof.g[kind][k].has(day));
+
+
+
+        /* ===================== TOAST ===================== */
+
+        let toastT;
+
+        const toast = (msg) => {
+
+          toastEl.textContent = msg;
+
+          toastEl.classList.add("show");
+
+          clearTimeout(toastT);
+
+          toastT = setTimeout(() => toastEl.classList.remove("show"), 2600);
+
+        };
+
+
+
+        /* ===================== PANEL LATERAL ===================== */
+
+        const legendItems = [];
+
+
+
+        function refreshDirtyMarks() {
+
+          const dirtyNames = [];
+
+          profiles.forEach((prof, i) => {
+
+            const dirty = isDirty(prof);
+
+            if (dirty) dirtyNames.push(prof.nombre);
+
+            if (legendItems[i]) legendItems[i].classList.toggle("dirty", dirty);
+
+            if (userSelect.options[i]) userSelect.options[i].textContent = dirty ? prof.nombre + " •" : prof.nombre;
+
+          });
+
+          if (dirtyNames.length > 0) {
+
+            pendingInfo.textContent = "Sin enviar: " + dirtyNames.join(", ");
+
+            pendingInfo.style.display = "";
+
+          } else {
+
+            pendingInfo.textContent = "";
+
+            pendingInfo.style.display = "none";
+
+          }
+
+        }
+
+
+
+        function updateSelectedCount() {
+
+          const prof = getSelectedProfile();
+
+          const total = prof ? prof.btl.concat(prof.btlV).reduce((acc, s) => acc + s.size, 0) : 0;
+
+          selectedCount.textContent = "BTL colocados: " + total;
+
+        }
+
+
+
+        function renderBtlLegend() {
+
+          const prof = getSelectedProfile();
+
+          btlLegend.innerHTML = "";
+
+          if (!prof) return;
+
+          BTL_NAMES.forEach((n, i) => {
+
+            const row = document.createElement("div");
+
+            row.className = "legend-item btl";
+
+            row.innerHTML =
+
+              '<span class="lead"><i class="swatch sw' + i + '"></i>' + esc(n) + "</span>" +
+
+              '<span class="legend-count">' + (prof.btl[i].size + prof.btlV[i].size) + "</span>";
+
+            btlLegend.appendChild(row);
+
+          });
+
+        }
+
+
+
+        if (profiles.length === 0) {
+
+          const emptyMsg = document.createElement("div");
+
+          emptyMsg.style.cssText = "font-size:0.8rem; color:#888; line-height:1.4;";
+
+          emptyMsg.textContent = rawDataString
+
+            ? "No se pudieron leer los usuarios. Datos recibidos (primeros 300 caracteres):"
+
+            : "No hay usuarios registrados.";
+
+          legendsContainer.appendChild(emptyMsg);
+
+          if (rawDataString) {
+
+            console.error("Datos recibidos sin usuarios válidos:", rawDataString);
+
+            const dump = document.createElement("div");
+
+            dump.style.cssText = "font-size:0.7rem; color:#b45309; word-break:break-all; line-height:1.3;";
+
+            dump.textContent = rawDataString.slice(0, 300);
+
+            legendsContainer.appendChild(dump);
+
+          }
+
+          const opt = document.createElement("option");
+
+          opt.textContent = "Sin usuarios";
+
+          userSelect.appendChild(opt);
+
+          userSelect.disabled = true;
+
+          submitBtn.disabled = true;
+
+          headerSubtitle.style.display = "none";
+
+        } else {
+
+          profiles.forEach((prof, idx) => {
+
+            const opt = document.createElement("option");
+
+            opt.value = String(idx);
+
+            opt.textContent = prof.nombre;
+
+            userSelect.appendChild(opt);
+
+
+
+          });
+
+          selectedIndex = 0;
+
+        }
+
+        userSelect.addEventListener("change", () => selectUser(Number(userSelect.value)));
+
+
+
+        /* ===================== PINTADO DE CELDAS ===================== */
+
+        const cellRegistry = new Map(); // elemento -> contexto
+
+
+
+        const mkBadge = (text, title) => {
+
+          const b = document.createElement("span");
+
+          b.className = "shift-badge";
+
+          b.textContent = text;
+
+          if (title) b.title = title;
+
+          return b;
+
+        };
+
+
+
+        // Cualquier guardia (matutina, vespertina o intermedia) inhabilita el día completo.
+
+        const slotGuardias = (prof, kind, day) => {
+
+          const gs = guardiasOn(prof, kind, day);
+
+          return { m: gs, v: gs };
+
+        };
+
+
+
+        const paintCell = (ctx) => {
+
+          const prof = getSelectedProfile();
+
+          const { container, kind, dayNumber } = ctx;
+
+          container.innerHTML = "";
+
+          container.className = "split-day-container";
+
+          if (!prof) return;
+
+
+
+          const isBtlMonth = kind === BTL_KIND;
+
+          const sg = slotGuardias(prof, kind, dayNumber);
+
+
+
+          ["m", "v"].forEach((slot) => {
+
+            const half = document.createElement("div");
+
+            half.className = "half " + slot;
+
+            const off = sg[slot].length > 0;
+
+            if (off) half.classList.add("off");
+
+            else if (isBtlMonth) {
+
+              half.classList.add("free");
+
+
+
+              const pills = [];
+
+              let first = -1;
+
+              slotSets(prof, slot).forEach((set, i) => {
+
+                if (!set.has(dayNumber)) return;
+
+                if (first < 0) first = i;
+
+                const pill = document.createElement("span");
+
+                pill.className = "btl-pill";
+
+                pill.textContent = BTL_NAMES[i];
+
+                pills.push(pill);
+
+              });
+
+              if (first >= 0) half.classList.add("set", "s-" + first);
+
+
+
+              // Otros usuarios con BTL en este turno (iniciales con el color del BTL)
+
+              const others = document.createElement("div");
+
+              others.className = "others";
+
+              profiles.forEach((o) => {
+
+                if (o === prof) return;
+
+                slotSets(o, slot).forEach((set, i) => {
+
+                  if (!set.has(dayNumber)) return;
+
+                  const b = mkBadge(o.iniciales, o.nombre + " · " + BTL_NAMES[i] + " (" + SLOT_LABEL[slot] + ")");
+
+                  b.classList.add("c" + i);
+
+                  others.appendChild(b);
+
+                });
+
+              });
+
+              const hasOthers = others.children.length > 0;
+
+              if (slot === "m") {
+
+                pills.forEach((x) => half.appendChild(x));
+
+                if (hasOthers) half.appendChild(others);
+
+              } else {
+
+                if (hasOthers) half.appendChild(others);
+
+                pills.forEach((x) => half.appendChild(x));
+
+              }
+
+            }
+
+            half.addEventListener("click", (e) => { e.stopPropagation(); onSlotClick(ctx, slot, e); });
+
+            container.appendChild(half);
+
+          });
+
+          if (sg.m.length && sg.v.length) container.classList.add("all-off");
+
+        };
+
+
+
+        const refreshAllCells = () => cellRegistry.forEach((ctx) => paintCell(ctx));
+
+
+
+        /* ===================== SELECTOR FLOTANTE DE BTL ===================== */
+
+        let popState = null; // { dayNumber, date, slot, x, y }
+
+
+
+        function closePop() { popState = null; popEl.classList.remove("show"); }
+
+
+
+        function renderPop() {
+
+          const prof = getSelectedProfile();
+
+          if (!popState || !prof) return;
+
+          const { dayNumber: d, slot } = popState;
+
+          const sets = slotSets(prof, slot);
+
+          const label = popState.date.toLocaleDateString("es-MX", { weekday: "long", day: "numeric", month: "long" });
+
+          const rows = BTL_NAMES.map((n, i) => {
+
+            const on = sets[i].has(d);
+
+            const others = [];
+
+            profiles.forEach((o) => { if (o !== prof && slotSets(o, slot)[i].has(d)) others.push(o.nombre); });
+
+            return '<button class="pop-opt' + (on ? " on" : "") + '" data-i="' + i + '">' +
+
+              '<i class="swatch sw' + i + '"></i><span>' + esc(n) + "</span><span>" + (on ? "✓" : "") + "</span>" +
+
+              (others.length ? "<small>También: " + esc(others.join(", ")) + "</small>" : "") +
+
+              "</button>";
+
+          }).join("");
+
+          const any = sets.some((s) => s.has(d));
+
+          popEl.innerHTML = "<h3>" + esc(label) + " · " + SLOT_LABEL[slot] + "</h3>" + rows +
+
+            (any ? '<button class="pop-clear" data-clear="1">Quitar BTL de este turno</button>' : "");
+
+          popEl.classList.add("show");
+
+          const w = popEl.offsetWidth, hgt = popEl.offsetHeight;
+
+          popEl.style.left = Math.max(8, Math.min(popState.x + 8, window.innerWidth - w - 8)) + "px";
+
+          popEl.style.top = Math.max(8, Math.min(popState.y + 8, window.innerHeight - hgt - 8)) + "px";
+
+        }
+
+
+
+        popEl.addEventListener("click", (e) => {
+
+          const prof = getSelectedProfile();
+
+          if (!popState || !prof) return;
+
+          const d = popState.dayNumber;
+
+          const sets = slotSets(prof, popState.slot);
+
+          const opt = e.target.closest(".pop-opt");
+
+          if (opt) {
+
+            const i = Number(opt.dataset.i);
+
+            if (sets[i].has(d)) sets[i].delete(d);
+
+            else {
+
+              if (CONFIG.UN_BTL_POR_DIA) sets.forEach((s) => s.delete(d));
+
+              sets[i].add(d);
+
+            }
+
+          } else if (e.target.closest("[data-clear]")) {
+
+            sets.forEach((s) => s.delete(d));
+
+          } else return;
+
+          if (prof.status === "ok") prof.status = "idle";
+
+          refreshDirtyMarks();
+
+          refreshAllCells();
+
+          renderBtlLegend();
+
+          updateSelectedCount();
+
+          renderSubmitState();
+
+          renderPop();
+
+        });
+
+        document.addEventListener("mousedown", (e) => {
+
+          if (popState && !e.target.closest("#pop")) closePop();
+
+        });
+
+        document.addEventListener("keydown", (e) => { if (e.key === "Escape") closePop(); });
+
+
+
+        function onSlotClick(ctx, slot, e) {
+
+          const prof = getSelectedProfile();
+
+          if (!prof) return;
+
+          const gs = slotGuardias(prof, ctx.kind, ctx.dayNumber)[slot];
+
+          if (gs.length) {
+
+            toast("Ya tienes guardia ese día (" + gs.map((k) => guardiaLabels[k]).join(", ") + ").");
+
+            return;
+
+          }
+
+          if (ctx.kind !== BTL_KIND) {
+
+            toast("Los BTL se asignan en " + monthName(MONTHS[BTL_KIND]) + ".");
+
+            return;
+
+          }
+
+          popState = { dayNumber: ctx.dayNumber, date: ctx.date, slot, x: e.clientX, y: e.clientY };
+
+          renderPop();
+
+        }
+
+
+
+        /* ===================== SELECCIÓN DE USUARIO ===================== */
+
+        function selectUser(index) {
+
+          if (index < 0 || index >= profiles.length) return;
+
+          selectedIndex = index;
+
+          closePop();
+
+          userSelect.value = String(index);
+
+          legendItems.forEach((item, i) => {
+
+            item.classList.toggle("active", i === index);
+
+            if (i === index) item.setAttribute("aria-current", "true");
+
+            else item.removeAttribute("aria-current");
+
+          });
+
+          headerSubtitle.textContent = "Los BTL se asignan en " + monthName(MONTHS[BTL_KIND]);
+
+          headerSubtitle.style.display = "";
+
+          refreshAllCells();
+
+          renderBtlLegend();
+
+          updateSelectedCount();
+
+          refreshDirtyMarks();
+
+          renderSubmitState();
+
+        }
+
+
+
+        /* ===================== BOTÓN DE ENVÍO ===================== */
+
+        const SUBMIT_LABEL = "Enviar";
+
+        const pendingProfiles = () => profiles.filter((p) => isDirty(p));
+
+        function renderSubmitState() {
+
+          const btnContent = submitBtn.querySelector("span");
+
+          if (!profiles.length) return;
+
+          if (UNRESOLVED) {
+
+            submitBtn.disabled = true;
+
+            btnContent.textContent = "Envío desactivado (demo)";
+
+            return;
+
+          }
+
+          const pending = pendingProfiles().length;
+
+          if (profiles.some((p) => p.status === "sending")) {
+
+            submitBtn.disabled = true;
+
+            btnContent.innerHTML = '<div class="spinner"></div>';
+
+          } else if (profiles.some((p) => p.status === "ok") && pending === 0) {
+
+            submitBtn.disabled = true;
+
+            btnContent.innerHTML = '<span class="success-checkmark">✓ ¡Enviado!</span>';
+
+          } else {
+
+            submitBtn.disabled = pending === 0;
+
+            btnContent.textContent = SUBMIT_LABEL;
+
+          }
+
+        }
+
+
+
+        // Una petición POST por usuario: { id, BTL1..BTL5 }
+
+        async function sendProfile(prof) {
+
+          prof.status = "sending";
+
+          renderSubmitState();
+
+          const payload = { id: prof.id };
+
+          prof.btl.forEach((set, i) => { payload["BTL" + (i + 1)] = sortedArr(set).join(","); });
+
+          prof.btlV.forEach((set, i) => { payload["BTL" + (i + 1) + "V"] = sortedArr(set).join(","); });
+
+          const sentSnapshot = snapshotOf(prof);
+
+          const controller = new AbortController();
+
+          const timeoutId = setTimeout(() => controller.abort(), CONFIG.REQUEST_TIMEOUT_MS);
+
+          try {
+
+            const response = await fetch(CONFIG.ENDPOINT, {
+
+              method: "POST",
+
+              headers: { "Content-Type": "application/json" },
+
+              body: JSON.stringify(payload),
+
+              signal: controller.signal
+
+            });
+
+            clearTimeout(timeoutId);
+
+            if (!response.ok) {
+
+              prof.status = "idle";
+
+              return { ok: false, msg: prof.nombre + ": código " + response.status };
+
+            }
+
+            prof.saved = sentSnapshot;
+
+            prof.status = "ok";
+
+            setTimeout(() => {
+
+              if (prof.status === "ok") { prof.status = "idle"; renderSubmitState(); }
+
+            }, 2500);
+
+            return { ok: true };
+
+          } catch (error) {
+
+            clearTimeout(timeoutId);
+
+            console.error("Error en la petición POST:", error);
+
+            prof.status = "idle";
+
+            return {
+
+              ok: false,
+
+              msg: prof.nombre + (error.name === "AbortError" ? ": el servidor no respondió en 2 minutos" : ": error de red")
+
+            };
+
+          } finally {
+
+            refreshDirtyMarks();
+
+            renderSubmitState();
+
+          }
+
+        }
+
+
+
+        submitBtn.addEventListener("click", async function () {
+
+          const pending = pendingProfiles().filter((p) => p.status !== "sending");
+
+          if (!pending.length) { toast("No hay cambios por enviar."); return; }
+
+
+
+          const noId = pending.filter((p) => !p.id);
+
+          const toSend = pending.filter((p) => p.id);
+
+          const errors = noId.map((p) => p.nombre + ": no trae identificador en los datos");
+
+
+
+          const results = await Promise.all(toSend.map(sendProfile));
+
+          results.forEach((r) => { if (!r.ok) errors.push(r.msg); });
+
+          if (errors.length) alert("No se pudieron enviar los BTL de:\n- " + errors.join("\n- "));
+
+        });
+
+
+
+        /* ===================== CALENDARIO ===================== */
+
+        let calendar = null;
+
+        try {
+
+          calendar = new FullCalendar.Calendar(calendarEl, {
+
+            initialView: "dayGridMonth",
+
+            locale: "es",
+
+            headerToolbar: { left: "title", center: "", right: "prev,next" },
+
+            fixedWeekCount: false,
+
+            height: "auto",
+
+
+
+            datesSet: function () {
+
+              closePop();
+
+              const d = calendar.getDate();
+
+              const prevButton = calendarEl.querySelector(".fc-prev-button");
+
+              const nextButton = calendarEl.querySelector(".fc-next-button");
+
+              // Solo se navega entre el mes actual y el siguiente
+
+              if (prevButton) prevButton.style.display = d.getMonth() === CUR.m && d.getFullYear() === CUR.y ? "none" : "inline-block";
+
+              if (nextButton) nextButton.style.display = d.getMonth() === NEXT.m && d.getFullYear() === NEXT.y ? "none" : "inline-block";
+
+            },
+
+
+
+            dayCellWillUnmount: function (info) { cellRegistry.delete(info.el); },
+
+
+
+            dayCellDidMount: function (info) {
+
+              const frame = info.el.querySelector(".fc-daygrid-day-frame");
+
+              if (!frame) return;
+
+              const kind = kindOf(info.date);
+
+              if (!kind) return;
+
+
+
+              const container = document.createElement("div");
+
+              container.className = "split-day-container";
+
+              const ctx = {
+
+                container, kind, date: info.date,
+
+                dayNumber: String(info.date.getDate())
+
+              };
+
+              frame.insertBefore(container, frame.firstChild);
+
+              cellRegistry.set(info.el, ctx);
+
+              paintCell(ctx);
+
+            }
+
+          });
+
+          calendar.render();
+
+        } catch (err) {
+
+          console.error("No se pudo mostrar el calendario:", err);
+
+          calendarEl.textContent = "No se pudo cargar el calendario. Recarga la página.";
+
+        }
+
+
+
+        if (profiles.length > 0) selectUser(selectedIndex);
+
+        else updateSelectedCount();
+
+      });
+
+    </script>
+
+  </body>
+
+</html>

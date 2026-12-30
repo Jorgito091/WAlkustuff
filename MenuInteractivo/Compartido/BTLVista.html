@@ -1,0 +1,1467 @@
+<!doctype html>
+
+<html lang="es">
+
+  <head>
+
+    <meta charset="UTF-8" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Vista general de BTL</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+    <link
+
+      href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap"
+
+      rel="stylesheet"
+
+    />
+
+    <style>
+
+      :root {
+
+        --ink: #35364c;
+
+        --ink-soft: #6a6c82;
+
+        --panel: #eceef2;
+
+        --line: #b6b6b6;
+
+        --line-soft: #d5d8df;
+
+        --paper: #ffffff;
+
+        --pending: #b26a00;
+
+        --v0: #d4007a;
+
+        --v1: #00c8ff;
+
+        --v2: #ffe100;
+
+        --v3: #33e85a;
+
+        --v4: #ff8a00;
+
+      }
+
+
+
+      * {
+
+        box-sizing: border-box;
+
+      }
+
+
+
+      html,
+
+      body {
+
+        height: 100vh;
+
+        margin: 0;
+
+        padding: 0;
+
+        overflow: hidden;
+
+      }
+
+
+
+      body {
+
+        font-family: "Hanken Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI",
+
+          Roboto, Helvetica, Arial, sans-serif;
+
+        background-color: var(--paper);
+
+        color: var(--ink);
+
+        display: flex;
+
+        align-items: stretch;
+
+      }
+
+
+
+      .main-container {
+
+        width: 100%;
+
+        height: 100vh;
+
+        display: flex;
+
+        align-items: stretch;
+
+        overflow: hidden;
+
+      }
+
+
+
+      .sidebar-column {
+
+        order: -1;
+
+        flex: 0 0 260px;
+
+        display: flex;
+
+        flex-direction: column;
+
+        gap: 12px;
+
+        background: var(--panel);
+
+        border-right: 1px solid var(--line);
+
+        padding: 20px;
+
+        overflow: hidden;
+
+      }
+
+
+
+      .sidebar-column h1 {
+
+        font-size: 1.05rem;
+
+        font-weight: 700;
+
+        letter-spacing: -0.02em;
+
+        margin: 0;
+
+      }
+
+
+
+      #header-subtitle {
+
+        color: var(--ink-soft);
+
+        font-size: 0.8rem;
+
+        font-weight: 500;
+
+        line-height: 1.3;
+
+        margin-top: -6px;
+
+        text-transform: capitalize;
+
+      }
+
+
+
+      .selected-count {
+
+        font-size: 0.9rem;
+
+        font-weight: 700;
+
+      }
+
+
+
+      .legends-header-row {
+
+        font-size: 0.76rem;
+
+        font-weight: 600;
+
+        color: var(--ink-soft);
+
+        display: flex;
+
+        justify-content: space-between;
+
+        align-items: center;
+
+        border-top: 1px solid var(--line);
+
+        padding-top: 12px;
+
+      }
+
+
+
+      .legends-container {
+
+        display: flex;
+
+        flex-direction: column;
+
+        gap: 2px;
+
+      }
+
+
+
+      .legend-item {
+
+        font-size: 0.84rem;
+
+        display: flex;
+
+        justify-content: space-between;
+
+        align-items: center;
+
+        padding: 4px 0;
+
+      }
+
+
+
+      .legend-item .lead {
+
+        display: flex;
+
+        align-items: center;
+
+        gap: 8px;
+
+      }
+
+
+
+      .swatch {
+
+        width: 11px;
+
+        height: 11px;
+
+        border-radius: 3px;
+
+        flex: none;
+
+        box-shadow: inset 0 0 0 1px rgba(53, 54, 76, 0.15);
+
+      }
+
+
+
+      .swatch.sw0 { background: var(--v0); }
+
+      .swatch.sw1 { background: var(--v1); }
+
+      .swatch.sw2 { background: var(--v2); }
+
+      .swatch.sw3 { background: var(--v3); }
+
+      .swatch.sw4 { background: var(--v4); }
+
+
+
+      .legend-count {
+
+        font-weight: 700;
+
+        font-variant-numeric: tabular-nums;
+
+      }
+
+
+
+      .hint {
+
+        font-size: 0.75rem;
+
+        color: var(--ink-soft);
+
+        line-height: 1.4;
+
+      }
+
+
+
+      .demo-note {
+
+        font-size: 0.75rem;
+
+        font-weight: 600;
+
+        line-height: 1.35;
+
+        color: var(--pending);
+
+        border: 1px dashed var(--pending);
+
+        border-radius: 6px;
+
+        padding: 6px 8px;
+
+      }
+
+
+
+      .calendar-column {
+
+        flex: 1;
+
+        min-width: 0;
+
+        height: 100vh;
+
+        padding: 16px 24px;
+
+        background: var(--paper);
+
+        display: flex;
+
+        flex-direction: column;
+
+        overflow: hidden;
+
+      }
+
+
+
+      #calendar {
+
+        flex: 1;
+
+        min-height: 0;
+
+        background: var(--paper);
+
+        width: 100%;
+
+      }
+
+
+
+      .fc {
+
+        --fc-border-color: var(--line-soft);
+
+        --fc-today-bg-color: transparent;
+
+        font-size: 0.85rem;
+
+        height: 100% !important;
+
+      }
+
+
+
+      .fc .fc-toolbar.fc-header-toolbar {
+
+        margin-bottom: 10px !important;
+
+      }
+
+
+
+      .fc-toolbar-title {
+
+        font-size: 1.25rem !important;
+
+        font-weight: 700;
+
+        letter-spacing: -0.02em;
+
+        color: var(--ink);
+
+        text-transform: capitalize;
+
+      }
+
+
+
+      .fc-col-header-cell-cushion {
+
+        font-weight: 600;
+
+        color: var(--ink-soft);
+
+        text-transform: capitalize;
+
+        font-size: 0.78rem;
+
+        padding: 4px 0 8px !important;
+
+      }
+
+
+
+      /* El contenido no puede estirar la fila: la celda mide lo que le toca y nada más */
+
+      .fc-daygrid-day {
+
+        position: relative;
+
+      }
+
+
+
+      .fc-daygrid-day-frame {
+
+        position: absolute !important;
+
+        inset: 0;
+
+        height: auto;
+
+        min-height: 0 !important;
+
+        display: flex;
+
+        flex-direction: column;
+
+        overflow: hidden;
+
+      }
+
+
+
+      .fc-daygrid-day-top {
+
+        position: absolute;
+
+        top: 0;
+
+        right: 0;
+
+        flex-direction: row !important;
+
+        padding: 4px 6px;
+
+        z-index: 3;
+
+        pointer-events: none;
+
+      }
+
+
+
+      .fc-daygrid-day-number {
+
+        font-size: 0.78rem;
+
+        font-weight: 600;
+
+        color: var(--ink);
+
+        background: rgba(255, 255, 255, 0.92);
+
+        padding: 1px 5px;
+
+        border-radius: 4px;
+
+      }
+
+
+
+      .fc-day-today .fc-daygrid-day-number {
+
+        background: var(--ink);
+
+        color: #fff;
+
+      }
+
+
+
+      .fc-daygrid-day-events,
+
+      .fc-daygrid-day-bg {
+
+        display: none !important;
+
+      }
+
+
+
+      /* Sin barras de scroll dentro del calendario */
+
+      .fc-scroller,
+
+      .fc-scroller-liquid-absolute {
+
+        overflow: hidden !important;
+
+      }
+
+
+
+      .day-box {
+
+        position: relative;
+
+        flex: 1;
+
+        min-height: 0;
+
+        padding: 5px 6px;
+
+        display: flex;
+
+        flex-direction: column;
+
+        justify-content: space-between;
+
+        gap: 4px;
+
+        overflow: hidden;
+
+      }
+
+
+
+      .day-box::after {
+
+        content: "";
+
+        position: absolute;
+
+        inset: 0;
+
+        pointer-events: none;
+
+        background: linear-gradient(
+
+          to top left,
+
+          transparent calc(50% - 0.5px),
+
+          var(--line-soft) 50%,
+
+          transparent calc(50% + 0.5px)
+
+        );
+
+      }
+
+
+
+      .slot {
+
+        position: relative;
+
+        z-index: 1;
+
+        display: flex;
+
+        flex-direction: column;
+
+        gap: 2px;
+
+      }
+
+
+
+      .slot.m {
+
+        align-items: flex-start;
+
+        padding-right: 26px;
+
+      }
+
+
+
+      .slot.v {
+
+        align-items: flex-end;
+
+        text-align: right;
+
+        padding-left: 26px;
+
+      }
+
+
+
+      .day-box.dense .slot {
+
+        flex-direction: row;
+
+        flex-wrap: wrap;
+
+        gap: 2px;
+
+      }
+
+
+
+      .day-box.dense .slot.v {
+
+        justify-content: flex-end;
+
+      }
+
+
+
+      .day-box.dense .name-chip {
+
+        padding: 1px 4px;
+
+      }
+
+
+
+      .day-box.nowrap .name-chip {
+
+        white-space: nowrap;
+
+        overflow: hidden;
+
+        text-overflow: ellipsis;
+
+      }
+
+
+
+      /* Nombre completo (se parte en líneas si no cabe) con colores llamativos
+
+         y un color de texto que siempre contrasta con el fondo */
+
+      .name-chip {
+
+        font-size: var(--chip-fs, 0.68rem);
+
+        font-weight: 700;
+
+        line-height: 1.15;
+
+        padding: 2px 6px;
+
+        border-radius: 4px;
+
+        max-width: 100%;
+
+        white-space: normal;
+
+        overflow-wrap: anywhere;
+
+        box-shadow: 0 0 0 1px rgba(20, 21, 31, 0.28);
+
+        color: #ffffff;
+
+      }
+
+
+
+      .name-chip.c0 { background: var(--v0); color: #ffffff; }
+
+      .name-chip.c1 { background: var(--v1); color: #ffffff; }
+
+      /* Solo el amarillo lleva contorno oscuro para que el blanco se lea */
+
+      .name-chip.c2 {
+
+        background: var(--v2);
+
+        color: #ffffff;
+
+        text-shadow: 0 0 2px rgba(20, 21, 31, 0.95), 0 0 2px rgba(20, 21, 31, 0.95), 0 1px 3px rgba(20, 21, 31, 0.8);
+
+      }
+
+      .name-chip.c3 { background: var(--v3); color: #ffffff; }
+
+      .name-chip.c4 { background: var(--v4); color: #ffffff; }
+
+
+
+      /* ===== Impresión (Cmd/Ctrl + P) ===== */
+
+      @page {
+
+        size: landscape;
+
+        margin: 8mm;
+
+      }
+
+
+
+      @media print {
+
+        /* Imprime colores de fondo aunque "Gráficos de fondo" esté desactivado */
+
+        *,
+
+        *::before,
+
+        *::after {
+
+          -webkit-print-color-adjust: exact !important;
+
+          print-color-adjust: exact !important;
+
+        }
+
+
+
+        html,
+
+        body {
+
+          height: auto;
+
+          width: 100%;
+
+          overflow: hidden;
+
+        }
+
+
+
+        /* Altura fija en mm para que todo el mes quepa en una sola hoja horizontal */
+
+        .main-container,
+
+        .calendar-column {
+
+          height: 190mm;
+
+          max-height: 190mm;
+
+          overflow: hidden;
+
+        }
+
+
+
+        .sidebar-column {
+
+          flex: 0 0 170px;
+
+          padding: 12px;
+
+          gap: 8px;
+
+          height: 190mm;
+
+        }
+
+
+
+        .calendar-column {
+
+          padding: 6px 10px;
+
+        }
+
+
+
+        .hint {
+
+          display: none;
+
+        }
+
+
+
+        .day-box,
+
+        .name-chip {
+
+          break-inside: avoid;
+
+        }
+
+      }
+
+
+
+      @media (max-width: 900px) {
+
+        .main-container {
+
+          flex-direction: column;
+
+        }
+
+        .sidebar-column {
+
+          flex: 0 0 auto;
+
+          border-right: none;
+
+          border-bottom: 1px solid var(--line);
+
+          padding: 12px 16px;
+
+        }
+
+        .calendar-column {
+
+          height: auto;
+
+          flex: 1;
+
+          padding: 12px;
+
+        }
+
+      }
+
+    </style>
+
+  </head>
+
+
+
+  <body>
+
+    <div class="main-container">
+
+      <div class="calendar-column"><div id="calendar"></div></div>
+
+
+
+      <div class="sidebar-column">
+
+        <h1>Vista general de BTL</h1>
+
+        <div id="header-subtitle"></div>
+
+        <div id="demoNote" class="demo-note" style="display:none;">Modo demostración: no se recibieron datos reales.</div>
+
+        <div id="selectedCount" class="selected-count">Asesores: 0</div>
+
+
+
+        <div class="legends-header-row" style="margin-top:0;"><span>BTL</span> <span>Turnos</span></div>
+
+        <div class="legends-container" id="btlLegend"></div>
+
+
+
+        <div class="hint">En cada día, arriba a la izquierda está el turno <b>matutino</b> y abajo a la derecha el <b>vespertino</b>.</div>
+
+        <div id="emptyMsg" class="hint" style="display:none;"></div>
+
+      </div>
+
+    </div>
+
+
+
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/locales/es.global.min.js"></script>
+
+    <script>
+
+      document.addEventListener("DOMContentLoaded", function () {
+
+        const CONFIG = {
+
+          BTL_MES: "actual"
+
+        };
+
+
+
+        const rawDataString = String.raw`{{dqs8a.text.value}}`.trim();
+
+        const UNRESOLVED = rawDataString.indexOf("{" + "{") !== -1;
+
+
+
+        const DEMO = [
+
+          {
+
+            Nombre: "Ana López Martínez",
+
+            BTL1: "2,3",
+
+            BTL2: "",
+
+            BTL3: "",
+
+            BTL4: "",
+
+            BTL5: "",
+
+            BTL1V: "",
+
+            BTL2V: "9",
+
+            BTL3V: "",
+
+            BTL4V: "",
+
+            BTL5V: "",
+
+            NombresBTL: "Norte,Centro,Sur,Occidente,Oriente"
+
+          },
+
+          {
+
+            Nombre: "Luis Pérez Hernández",
+
+            BTL1: "",
+
+            BTL2: "3",
+
+            BTL3: "",
+
+            BTL4: "",
+
+            BTL5: "",
+
+            BTL1V: "2",
+
+            BTL2V: "",
+
+            BTL3V: "9",
+
+            BTL4V: "",
+
+            BTL5V: ""
+
+          },
+
+          {
+
+            Nombre: "María Fernanda Ruiz",
+
+            BTL1: "",
+
+            BTL2: "",
+
+            BTL3: "",
+
+            BTL4: "3",
+
+            BTL5: "",
+
+            BTL1V: "",
+
+            BTL2V: "",
+
+            BTL3V: "",
+
+            BTL4V: "",
+
+            BTL5V: "3"
+
+          }
+
+        ];
+
+
+
+        const parseProfilesData = (raw) => {
+
+          if (!raw) return [];
+
+          let text = raw.trim();
+
+          if (/^\s*"?\s*[\[{]\s*\\"/.test(text)) {
+
+            text = text.replace(/^\s*"\s*/, "").replace(/\s*"\s*$/, "").replace(/\\"/g, '"');
+
+          }
+
+          text = text.replace(/""([A-Za-z_0-9]+):"/g, '"$1":"');
+
+          if (/&quot;|&#34;/.test(text)) {
+
+            text = text.replace(/&quot;|&#34;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&amp;/g, "&");
+
+          }
+
+          const tryParse = (t) => {
+
+            try {
+
+              let v = JSON.parse(t);
+
+              if (typeof v === "string") v = JSON.parse(v);
+
+              return Array.isArray(v) ? v : [v];
+
+            } catch (e) {
+
+              return null;
+
+            }
+
+          };
+
+          const repair = (t) => t.replace(/,\s*([}\]])/g, "$1");
+
+          const splitObjects = (t) => {
+
+            const out = [];
+
+            let depth = 0,
+
+              start = -1,
+
+              inStr = false,
+
+              esc = false;
+
+            for (let i = 0; i < t.length; i++) {
+
+              const c = t[i];
+
+              if (inStr) {
+
+                if (esc) esc = false;
+
+                else if (c === "\\") esc = true;
+
+                else if (c === '"') inStr = false;
+
+                continue;
+
+              }
+
+              if (c === '"') {
+
+                inStr = true;
+
+                continue;
+
+              }
+
+              if (c === "{") {
+
+                if (depth === 0) start = i;
+
+                depth++;
+
+              } else if (c === "}") {
+
+                depth--;
+
+                if (depth === 0 && start >= 0) {
+
+                  out.push(t.slice(start, i + 1));
+
+                  start = -1;
+
+                }
+
+                if (depth < 0) depth = 0;
+
+              }
+
+            }
+
+            return out;
+
+          };
+
+          const attempts = (t) =>
+
+            tryParse(t) || tryParse("[" + t + "]") || tryParse("[" + t.replace(/\}\s*\{/g, "},{") + "]");
+
+          let result = attempts(text);
+
+          if (result) return result;
+
+          text = repair(text);
+
+          result = attempts(text);
+
+          if (result) return result;
+
+          result = [];
+
+          splitObjects(text).forEach((obj) => {
+
+            const parsed = tryParse(obj);
+
+            if (parsed) result.push(...parsed);
+
+            else console.error("No se pudo leer este bloque de datos:", obj);
+
+          });
+
+          return result;
+
+        };
+
+
+
+        let parsedProfiles = [];
+
+        if (UNRESOLVED) parsedProfiles = DEMO;
+
+        else {
+
+          try {
+
+            parsedProfiles = parseProfilesData(rawDataString);
+
+          } catch (e) {
+
+            console.error("Error al leer los datos:", e);
+
+          }
+
+        }
+
+
+
+        const pick = (p, ...keys) => {
+
+          for (const k of keys) if (p[k] !== undefined && p[k] !== null) return p[k];
+
+          return undefined;
+
+        };
+
+        const splitDays = (v) =>
+
+          v === undefined || v === null
+
+            ? []
+
+            : Array.from(
+
+                new Set(
+
+                  String(v)
+
+                    .split(",")
+
+                    .map((d) => d.trim())
+
+                    .filter((d) => /^\d{1,2}$/.test(d))
+
+                    .map((d) => String(parseInt(d, 10)))
+
+                    .filter((d) => +d >= 1 && +d <= 31)
+
+                )
+
+              );
+
+        const cleanText = (v) => {
+
+          const s = String(v ?? "").trim();
+
+          return !s || s.indexOf("{" + "{") !== -1 || /^(null|undefined)$/i.test(s) ? "" : s;
+
+        };
+
+
+
+        const profiles = parsedProfiles
+
+          .filter((p) => p && typeof p === "object")
+
+          .map((p) => ({
+
+            nombre: cleanText(pick(p, "Nombre", "nombre")).replace(/\s+/g, " "),
+
+            namesRaw: ["Nom", "nom", "NOM", "NombresBTL", "nombresBTL", "nombtl"].map((k) => cleanText(p[k])).find(Boolean) || "",
+
+            m: [1, 2, 3, 4, 5].map((n) => splitDays(pick(p, "BTL" + n, "btl" + n))),
+
+            v: [1, 2, 3, 4, 5].map((n) => splitDays(pick(p, "BTL" + n + "V", "btl" + n + "v")))
+
+          }))
+
+          .filter((p) => p.nombre);
+
+
+
+        const BTL_NAMES = (() => {
+
+          const src = profiles.find((p) => p.namesRaw);
+
+          const names = src ? src.namesRaw.split(",").map((s) => s.trim()) : [];
+
+          return [0, 1, 2, 3, 4].map((i) => names[i] || "BTL " + (i + 1));
+
+        })();
+
+
+
+        const byDay = {};
+
+        const turnosPorBtl = [0, 0, 0, 0, 0];
+
+        profiles.forEach((prof) => {
+
+          ["m", "v"].forEach((slot) => {
+
+            prof[slot].forEach((days, i) => {
+
+              days.forEach((d) => {
+
+                if (!byDay[d]) byDay[d] = { m: [], v: [] };
+
+                byDay[d][slot].push({ nombre: prof.nombre, i });
+
+                turnosPorBtl[i]++;
+
+              });
+
+            });
+
+          });
+
+        });
+
+        Object.values(byDay).forEach((slots) => {
+
+          ["m", "v"].forEach((s) => slots[s].sort((a, b) => a.i - b.i || a.nombre.localeCompare(b.nombre, "es")));
+
+        });
+
+
+
+        const esc = (s) =>
+
+          String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+        const now = new Date();
+
+        const base = new Date(now.getFullYear(), now.getMonth() + (CONFIG.BTL_MES === "siguiente" ? 1 : 0), 1);
+
+
+
+        if (UNRESOLVED) document.getElementById("demoNote").style.display = "";
+
+        document.getElementById("header-subtitle").textContent = base.toLocaleDateString("es-MX", {
+
+          month: "long",
+
+          year: "numeric"
+
+        });
+
+        document.getElementById("selectedCount").textContent = "Asesores: " + profiles.length;
+
+        document.getElementById("btlLegend").innerHTML = BTL_NAMES.map(
+
+          (n, i) =>
+
+            '<div class="legend-item"><span class="lead"><i class="swatch sw' +
+
+            i +
+
+            '"></i>' +
+
+            esc(n) +
+
+            '</span><span class="legend-count">' +
+
+            turnosPorBtl[i] +
+
+            "</span></div>"
+
+        ).join("");
+
+
+
+        if (profiles.length === 0) {
+
+          const em = document.getElementById("emptyMsg");
+
+          em.style.display = "";
+
+          em.textContent = rawDataString
+
+            ? "No se pudieron leer los asesores. Datos recibidos: " + rawDataString.slice(0, 300)
+
+            : "No hay asesores registrados.";
+
+          if (rawDataString) console.error("Datos recibidos sin asesores válidos:", rawDataString);
+
+        }
+
+
+
+        // Ajuste automático: nada se corta ni hace scroll. Si en una celda hay muchos nombres,
+
+        // primero se reduce la letra, luego se acomodan en filas y, solo como último recurso,
+
+        // se abrevian con "…" (el nombre completo sigue en el tooltip).
+
+        const FIT_MODES = [
+
+          { fs: "0.68rem", cls: [] },
+
+          { fs: "0.62rem", cls: [] },
+
+          { fs: "0.57rem", cls: [] },
+
+          { fs: "0.52rem", cls: [] },
+
+          { fs: "0.5rem", cls: ["dense"] },
+
+          { fs: "0.47rem", cls: ["dense", "nowrap"] }
+
+        ];
+
+        const fitAll = () => {
+
+          document.querySelectorAll(".day-box").forEach((box) => {
+
+            for (let i = 0; i < FIT_MODES.length; i++) {
+
+              box.classList.remove("dense", "nowrap");
+
+              box.style.setProperty("--chip-fs", FIT_MODES[i].fs);
+
+              FIT_MODES[i].cls.forEach((c) => box.classList.add(c));
+
+              if (box.scrollHeight <= box.clientHeight + 1) break;
+
+            }
+
+          });
+
+        };
+
+        let fitTimer = null;
+
+        const scheduleFit = () => {
+
+          clearTimeout(fitTimer);
+
+          fitTimer = setTimeout(() => requestAnimationFrame(fitAll), 60);
+
+        };
+
+        window.addEventListener("resize", scheduleFit);
+
+        let calendarRef = null;
+
+        const refitForPrint = () => {
+
+          if (calendarRef) calendarRef.updateSize();
+
+          scheduleFit();
+
+        };
+
+        window.addEventListener("beforeprint", refitForPrint);
+
+        window.addEventListener("afterprint", refitForPrint);
+
+        const printMq = window.matchMedia ? window.matchMedia("print") : null;
+
+        if (printMq) {
+
+          if (printMq.addEventListener) printMq.addEventListener("change", refitForPrint);
+
+          else if (printMq.addListener) printMq.addListener(refitForPrint);
+
+        }
+
+
+
+        const calendarEl = document.getElementById("calendar");
+
+        try {
+
+          const calendar = new FullCalendar.Calendar(calendarEl, {
+
+            initialView: "dayGridMonth",
+
+            initialDate: base,
+
+            locale: "es",
+
+            headerToolbar: { left: "title", center: "", right: "" },
+
+            fixedWeekCount: false,
+
+            showNonCurrentDates: false,
+
+            height: "100%",
+
+            expandRows: true,
+
+            windowResize: scheduleFit,
+
+            dayCellDidMount: function (info) {
+
+              if (info.isOther) return;
+
+              const frame = info.el.querySelector(".fc-daygrid-day-frame");
+
+              if (!frame) return;
+
+              const data = byDay[String(info.date.getDate())];
+
+              const box = document.createElement("div");
+
+              box.className = "day-box";
+
+              ["m", "v"].forEach((slot) => {
+
+                const sec = document.createElement("div");
+
+                sec.className = "slot " + slot;
+
+                (data ? data[slot] : []).forEach((a) => {
+
+                  const chip = document.createElement("span");
+
+                  chip.className = "name-chip c" + a.i;
+
+                  chip.textContent = a.nombre;
+
+                  chip.title =
+
+                    a.nombre + " · " + BTL_NAMES[a.i] + " (" + (slot === "m" ? "Matutino" : "Vespertino") + ")";
+
+                  sec.appendChild(chip);
+
+                });
+
+                box.appendChild(sec);
+
+              });
+
+              frame.insertBefore(box, frame.firstChild);
+
+            }
+
+          });
+
+          calendarRef = calendar;
+
+          calendar.render();
+
+          scheduleFit();
+
+          if (document.fonts && document.fonts.ready) document.fonts.ready.then(scheduleFit);
+
+        } catch (err) {
+
+          console.error("No se pudo mostrar el calendario:", err);
+
+          calendarEl.textContent = "No se pudo cargar el calendario. Recarga la página.";
+
+        }
+
+      });
+
+    </script>
+
+  </body>
+
+</html>
