@@ -1,0 +1,1803 @@
+<!doctype html>
+
+<html lang="es">
+
+  <head>
+
+    <meta charset="UTF-8" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Vista General de Guardias</title>
+
+
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+    <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+
+
+    <style>
+
+      :root {
+
+        --ink: #35364c;
+
+        --ink-hover: #2a2b3d;
+
+        --ink-soft: #6a6c82;
+
+        --panel: #eceef2;      /* fondo del panel izquierdo */
+
+        --line: #b6b6b6;       /* línea divisoria */
+
+        --line-soft: #d5d8df;
+
+        --paper: #ffffff;      /* fondo del calendario */
+
+        --day: #f0d58a;        /* turno día */
+
+        --weekend: #7b2d4a;    /* GIT (centro de sábados y domingos) */
+
+      }
+
+
+
+      * { box-sizing: border-box; }
+
+
+
+      body {
+
+        font-family: "Hanken Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+
+        background-color: var(--paper);
+
+        color: var(--ink);
+
+        margin: 0;
+
+        padding: 0;
+
+        display: flex;
+
+        align-items: stretch;
+
+        min-height: 100vh;
+
+      }
+
+
+
+      .main-container {
+
+        width: 100%;
+
+        display: flex;
+
+        align-items: stretch;
+
+        min-height: 100vh;
+
+      }
+
+
+
+      /* ---------- Panel izquierdo ---------- */
+
+      .sidebar-column {
+
+        flex: 0 0 300px;
+
+        display: flex;
+
+        flex-direction: column;
+
+        justify-content: space-between;
+
+        gap: 24px;
+
+        background: var(--panel);
+
+        border-right: 1px solid var(--line);
+
+        padding: 32px 24px;
+
+      }
+
+
+
+      .sidebar-top {
+
+        display: flex;
+
+        flex-direction: column;
+
+        gap: 16px;
+
+      }
+
+
+
+      .sidebar-title {
+
+        font-size: 1.45rem;
+
+        font-weight: 800;
+
+        line-height: 1.15;
+
+        letter-spacing: -0.03em;
+
+      }
+
+
+
+      #header-subtitle {
+
+        color: var(--ink-soft);
+
+        font-size: 0.85rem;
+
+        font-weight: 500;
+
+        line-height: 1.4;
+
+        margin-top: -8px;
+
+        min-height: 1.2em;
+
+      }
+
+
+
+      /* Clave de colores */
+
+      .shift-key {
+
+        display: flex;
+
+        flex-direction: column;
+
+        gap: 8px;
+
+        font-size: 0.82rem;
+
+        font-weight: 600;
+
+        color: var(--ink);
+
+      }
+
+      .shift-key-item {
+
+        display: flex;
+
+        align-items: center;
+
+        gap: 10px;
+
+      }
+
+      .swatch {
+
+        flex: none;
+
+        width: 18px;
+
+        height: 18px;
+
+        border-radius: 4px;
+
+        box-shadow: 0 0 0 1px rgba(53, 54, 76, 0.18);
+
+      }
+
+      .swatch { width: 26px; height: 14px; box-shadow: none; }
+
+      .swatch.day { background: var(--day); }
+
+      .swatch.night { background: var(--ink); }
+
+      .swatch.git { background: var(--weekend); }
+
+
+
+      .legends-header-row {
+
+        font-size: 0.78rem;
+
+        font-weight: 600;
+
+        color: var(--ink-soft);
+
+        display: flex;
+
+        justify-content: space-between;
+
+        align-items: center;
+
+        margin-top: 8px;
+
+        border-top: 1px solid var(--line);
+
+        padding-top: 16px;
+
+      }
+
+
+
+      .legends-container {
+
+        display: flex;
+
+        flex-direction: column;
+
+        gap: 2px;
+
+      }
+
+
+
+      .legend-item {
+
+        font-size: 0.88rem;
+
+        color: var(--ink);
+
+        display: flex;
+
+        justify-content: space-between;
+
+        align-items: center;
+
+        gap: 10px;
+
+        cursor: pointer;
+
+        padding: 8px 10px;
+
+        margin: 0 -10px;
+
+        border-radius: 6px;
+
+        border-left: 3px solid transparent;
+
+        transition: background-color 0.15s ease;
+
+      }
+
+      .legend-item:hover { background-color: rgba(53, 54, 76, 0.07); }
+
+      .legend-item:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+
+      .legend-item.active {
+
+        background-color: #fff;
+
+        border-left-color: var(--ink);
+
+        font-weight: 700;
+
+        box-shadow: 0 1px 2px rgba(53, 54, 76, 0.08);
+
+      }
+
+      .legend-short { font-weight: 700; white-space: nowrap; }
+
+
+
+      .legend-hint {
+
+        color: var(--ink-soft);
+
+        font-size: 0.75rem;
+
+        line-height: 1.4;
+
+      }
+
+
+
+      .sidebar-bottom { padding-top: 8px; }
+
+
+
+      .btn-submit {
+
+        background-color: var(--ink);
+
+        color: #fff;
+
+        border: none;
+
+        border-radius: 6px;
+
+        width: 100%;
+
+        padding: 14px;
+
+        font-family: inherit;
+
+        font-size: 0.92rem;
+
+        font-weight: 600;
+
+        cursor: pointer;
+
+        transition: background-color 0.2s ease;
+
+        display: flex;
+
+        justify-content: center;
+
+        align-items: center;
+
+        height: 48px;
+
+      }
+
+      .btn-submit:hover { background-color: var(--ink-hover); }
+
+      .btn-submit:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+
+
+      /* ---------- Panel derecho: calendario ---------- */
+
+      .calendar-column {
+
+        flex: 1;
+
+        min-width: 0;
+
+        padding: 32px 36px;
+
+        background: var(--paper);
+
+      }
+
+      .calendar-scroll { overflow-x: auto; }
+
+      #calendar { background: var(--paper); width: 100%; min-width: 760px; }
+
+
+
+      .fc {
+
+        --fc-border-color: var(--line-soft);
+
+        --fc-button-bg-color: transparent;
+
+        --fc-button-border-color: transparent;
+
+        --fc-button-text-color: var(--ink);
+
+        --fc-button-hover-bg-color: rgba(53, 54, 76, 0.08);
+
+        --fc-button-hover-border-color: transparent;
+
+        --fc-button-active-bg-color: rgba(53, 54, 76, 0.14);
+
+        --fc-button-active-border-color: transparent;
+
+        --fc-today-bg-color: transparent;
+
+        font-size: 0.9rem;
+
+      }
+
+      .fc .fc-button-primary:focus { box-shadow: 0 0 0 2px var(--ink); }
+
+
+
+      .fc-toolbar-title {
+
+        font-size: 1.5rem !important;
+
+        font-weight: 700;
+
+        letter-spacing: -0.02em;
+
+        color: var(--ink);
+
+        text-transform: none;
+
+      }
+
+      .fc-toolbar-title::first-letter { text-transform: uppercase; }
+
+
+
+      .fc-col-header-cell-cushion {
+
+        font-weight: 600;
+
+        color: var(--ink-soft);
+
+        text-transform: capitalize;
+
+        font-size: 0.82rem;
+
+        padding-bottom: 12px !important;
+
+      }
+
+
+
+      /* Celdas amplias para que quepan varios asesores por turno */
+
+      .fc-daygrid-day { height: 160px !important; }
+
+      .fc-daygrid-day-frame { position: relative; height: 100%; display: flex; flex-direction: column; }
+
+
+
+      .fc-daygrid-day-top {
+
+        flex-direction: row !important;
+
+        justify-content: flex-end;
+
+        padding: 6px 8px;
+
+        z-index: 3;
+
+        pointer-events: none;
+
+      }
+
+      .fc-daygrid-day-number {
+
+        font-size: 0.85rem;
+
+        font-weight: 600;
+
+        color: var(--ink);
+
+        background: rgba(255, 255, 255, 0.92);
+
+        padding: 2px 6px;
+
+        border-radius: 4px;
+
+      }
+
+      .fc-day-today .fc-daygrid-day-number { background: var(--ink); color: #fff; }
+
+      .fc-day-other .fc-daygrid-day-number { opacity: 0.15; }
+
+      /* Días del mes siguiente que sí traen guardias: se ven con su mes */
+
+      .fc-day-other.has-data .fc-daygrid-day-top,
+
+      .fc-day-other.has-data .fc-daygrid-day-number { opacity: 1; }
+
+
+
+      /* ---------- Triángulos ---------- */
+
+      .split-day-container {
+
+        position: absolute;
+
+        top: 0;
+
+        left: 0;
+
+        width: 100%;
+
+        height: 100%;
+
+        display: flex;
+
+        z-index: 1;
+
+        overflow: hidden;
+
+        border-radius: 4px;
+
+      }
+
+
+
+      .split-day-container::before {
+
+        content: "";
+
+        position: absolute;
+
+        inset: 0;
+
+        pointer-events: none;
+
+        background: linear-gradient(
+
+          to top left,
+
+          transparent calc(50% - 0.5px),
+
+          var(--line-soft) calc(50% - 0.5px),
+
+          var(--line-soft) calc(50% + 0.5px),
+
+          transparent calc(50% + 0.5px)
+
+        );
+
+      }
+
+
+
+      .half-triangle {
+
+        position: absolute;
+
+        top: 0;
+
+        left: 0;
+
+        width: 100%;
+
+        height: 100%;
+
+        background-color: transparent;
+
+        display: flex;
+
+        flex-direction: column;
+
+        padding: 8px;
+
+        gap: 3px;
+
+      }
+
+
+
+      .half-triangle.day-shift {
+
+        clip-path: polygon(0 0, 100% 0, 0 100%);
+
+        align-items: flex-start;
+
+      }
+
+
+
+      .half-triangle.night-shift {
+
+        clip-path: polygon(100% 0, 100% 100%, 0 100%);
+
+        align-items: flex-end;
+
+        justify-content: flex-end;
+
+        text-align: right;
+
+      }
+
+
+
+      /* Muchos asesores en el mismo turno: los nombres se acomodan en filas */
+
+      .half-triangle.is-dense {
+
+        flex-direction: row;
+
+        flex-wrap: wrap;
+
+        align-content: flex-start;
+
+        gap: 3px;
+
+      }
+
+      .half-triangle.day-shift.is-dense { padding-right: 34%; }
+
+      .half-triangle.night-shift.is-dense {
+
+        align-content: flex-end;
+
+        justify-content: flex-end;
+
+        padding-left: 34%;
+
+      }
+
+
+
+      .shift-badge {
+
+        background: var(--day);
+
+        color: var(--ink);
+
+        font-size: 0.65rem;
+
+        font-weight: 700;
+
+        line-height: 1.25;
+
+        padding: 2px 6px;
+
+        border-radius: 4px;
+
+        letter-spacing: 0.03em;
+
+        white-space: nowrap;
+
+        cursor: pointer;
+
+        box-shadow: 0 1px 2px rgba(53, 54, 76, 0.22);
+
+      }
+
+      .night-shift .shift-badge { background: var(--ink); color: #fff; }
+
+      .weekend-center-btn .shift-badge { background: var(--weekend); color: #fff; }
+
+      .is-dense .shift-badge { font-size: 0.6rem; padding: 1px 5px; letter-spacing: 0.02em; }
+
+      .shift-badge.is-hidden { display: none; }
+
+
+
+      /* Centro de sábados y domingos: GIT */
+
+      .weekend-center-btn {
+
+        position: absolute;
+
+        top: 50%;
+
+        left: 50%;
+
+        transform: translate(-50%, -50%);
+
+        z-index: 4;
+
+        min-width: 70px;
+
+        min-height: 70px;
+
+        max-width: 86%;
+
+        background-color: rgba(255, 255, 255, 0.95);
+
+        border: 2px solid var(--line-soft);
+
+        border-radius: 12px;
+
+        box-shadow: 0 2px 5px rgba(53, 54, 76, 0.12);
+
+        display: flex;
+
+        flex-direction: column;
+
+        align-items: center;
+
+        justify-content: center;
+
+        gap: 3px;
+
+        padding: 6px;
+
+      }
+
+      .weekend-center-btn[hidden] { display: none; }
+
+
+
+      /* ---------- Ventana de error de datos ---------- */
+
+      .empty-note {
+
+        font-size: 0.82rem;
+
+        color: var(--ink-soft);
+
+        line-height: 1.4;
+
+      }
+
+      .empty-dump {
+
+        font-size: 0.7rem;
+
+        color: #b45309;
+
+        word-break: break-all;
+
+        line-height: 1.3;
+
+      }
+
+
+
+      /* ===== Impresión (Cmd/Ctrl + P) ===== */
+
+      @page { size: landscape; margin: 8mm; }
+
+
+
+      @media print {
+
+        /* Imprime los colores de fondo aunque "Gráficos de fondo" esté desactivado */
+
+        *, *::before, *::after {
+
+          -webkit-print-color-adjust: exact !important;
+
+          print-color-adjust: exact !important;
+
+        }
+
+
+
+        body, .main-container { min-height: 0; display: block; }
+
+
+
+        .main-container { display: flex; height: 192mm; overflow: hidden; }
+
+
+
+        .sidebar-column { flex: 0 0 170px; padding: 10px 12px; height: 192mm; gap: 8px; }
+
+        .sidebar-title { font-size: 1rem; }
+
+        .legend-hint, .sidebar-bottom { display: none; }
+
+        .shift-key { font-size: 0.7rem; gap: 4px; }
+
+        .legend-item { font-size: 0.72rem; padding: 3px 6px; margin: 0 -6px; }
+
+        .legends-header-row { margin-top: 2px; padding-top: 8px; }
+
+        .sidebar-top { gap: 8px; }
+
+
+
+        .calendar-column { padding: 4px 10px; }
+
+        .calendar-scroll { overflow: visible; }
+
+        #calendar { min-width: 0; }
+
+
+
+        .fc .fc-toolbar-chunk:last-child { display: none; }
+
+        .fc-toolbar-title { font-size: 1.15rem !important; }
+
+        .fc-col-header-cell-cushion { padding-bottom: 4px !important; }
+
+
+
+        /* Todo el mes en una sola hoja horizontal */
+
+        .fc-daygrid-day { height: 27mm !important; }
+
+        .fc-daygrid-day-top { padding: 3px 5px; }
+
+        .fc-daygrid-day-number { font-size: 0.7rem; padding: 1px 4px; }
+
+
+
+        .half-triangle { padding: 4px !important; gap: 2px !important; }
+
+        .shift-badge { font-size: 0.5rem !important; padding: 1px 3px !important; }
+
+
+
+        .weekend-center-btn { min-width: 36px; min-height: 36px; border-radius: 8px; padding: 2px; }
+
+      }
+
+
+
+      /* ---------- Pantallas angostas ---------- */
+
+      @media (max-width: 900px) {
+
+        .main-container { flex-direction: column; }
+
+        .sidebar-column {
+
+          flex: 0 0 auto;
+
+          border-right: none;
+
+          border-bottom: 1px solid var(--line);
+
+          padding: 24px 20px;
+
+        }
+
+        .legends-container { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); column-gap: 16px; }
+
+        .calendar-column { padding: 20px 12px; }
+
+      }
+
+    </style>
+
+  </head>
+
+
+
+  <body>
+
+    <div class="main-container">
+
+      <!-- Panel izquierdo: título, claves de color, asesores y cierre -->
+
+      <aside class="sidebar-column">
+
+        <div class="sidebar-top">
+
+          <div class="sidebar-title">Vista general de guardias</div>
+
+          <div id="header-subtitle" aria-live="polite"></div>
+
+
+
+          <div class="shift-key" aria-label="Significado de los colores">
+
+            <div class="shift-key-item"><span class="swatch day"></span><span>Turno día (arriba)</span></div>
+
+            <div class="shift-key-item"><span class="swatch night"></span><span>Turno noche (abajo)</span></div>
+
+            <div class="shift-key-item"><span class="swatch git"></span><span>GIT (centro, sábados y domingos)</span></div>
+
+          </div>
+
+
+
+          <div class="legends-header-row">
+
+            <span>Asesor</span> <span>Nombre corto</span>
+
+          </div>
+
+          <div class="legends-container" id="legendsContainer" role="list"></div>
+
+          <div class="legend-hint">Toca un asesor (o su nombre en el calendario) para ver solo sus guardias.</div>
+
+        </div>
+
+
+
+        <div class="sidebar-bottom">
+
+          <button id="closeBtn" class="btn-submit" type="button">Cerrar</button>
+
+        </div>
+
+      </aside>
+
+
+
+      <!-- Panel derecho: calendario -->
+
+      <main class="calendar-column">
+
+        <div class="calendar-scroll"><div id="calendar"></div></div>
+
+      </main>
+
+    </div>
+
+
+
+    <!-- Datos inyectados por la plataforma (text/plain: sin escapes ni comillas que rompan el código) -->
+
+    <script type="text/plain" id="raw-data">{{o9wm3.text.value}}</script>
+
+
+
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.js"></script>
+
+    <script>
+
+      document.addEventListener("DOMContentLoaded", function () {
+
+        const rawDataString = (document.getElementById("raw-data").textContent || "").trim();
+
+
+
+        /* ---------- Lectura tolerante de los datos ---------- */
+
+        // Acepta un arreglo, un objeto, objetos pegados ({...}{...} o {...},{...}),
+
+        // comillas escapadas (&quot;), comas sobrantes y ids sin comillas.
+
+        // Un objeto dañado no tira a los demás.
+
+        const parseProfilesData = (raw) => {
+
+          if (!raw) return [];
+
+          let text = raw;
+
+          if (/&quot;|&#34;/.test(text)) {
+
+            text = text.replace(/&quot;|&#34;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&amp;/g, "&");
+
+          }
+
+
+
+          const tryParse = (t) => {
+
+            try {
+
+              const v = JSON.parse(t);
+
+              return Array.isArray(v) ? v : [v];
+
+            } catch (e) {
+
+              return null;
+
+            }
+
+          };
+
+
+
+          const repair = (t) =>
+
+            t
+
+              .replace(/("[A-Za-z_]+"\s*:\s*"[^"]*),\s*("(?:id|_id)"\s*:)/g, '$1",$2')
+
+              .replace(/,\s*([}\]])/g, "$1")
+
+              .replace(/("(?:id|_id)"\s*:\s*)([^"\s,}\[{][^,}\s]*)/g, (m, k, v) =>
+
+                /^(null|true|false)$/.test(v) ? m : k + '"' + v + '"'
+
+              );
+
+
+
+          const splitObjects = (t) => {
+
+            const out = [];
+
+            let depth = 0, start = -1, inStr = false, esc = false;
+
+            for (let i = 0; i < t.length; i++) {
+
+              const c = t[i];
+
+              if (inStr) {
+
+                if (esc) esc = false;
+
+                else if (c === "\\") esc = true;
+
+                else if (c === '"') inStr = false;
+
+                continue;
+
+              }
+
+              if (c === '"') { inStr = true; continue; }
+
+              if (c === "{") {
+
+                if (depth === 0) start = i;
+
+                depth++;
+
+              } else if (c === "}") {
+
+                depth--;
+
+                if (depth === 0 && start >= 0) {
+
+                  out.push(t.slice(start, i + 1));
+
+                  start = -1;
+
+                }
+
+                if (depth < 0) depth = 0;
+
+              }
+
+            }
+
+            return out;
+
+          };
+
+
+
+          const attempt = (t) =>
+
+            tryParse(t) || tryParse("[" + t + "]") || tryParse("[" + t.replace(/\}\s*\{/g, "},{") + "]");
+
+
+
+          let result = attempt(text);
+
+          if (result) return result;
+
+
+
+          text = repair(text);
+
+          result = attempt(text);
+
+          if (result) return result;
+
+
+
+          result = [];
+
+          splitObjects(text).forEach((obj) => {
+
+            const parsed = tryParse(obj);
+
+            if (parsed) result.push(...parsed);
+
+            else console.error("No se pudo leer este bloque de datos:", obj);
+
+          });
+
+          return result;
+
+        };
+
+
+
+        let parsedProfiles = [];
+
+        try {
+
+          parsedProfiles = parseProfilesData(rawDataString);
+
+        } catch (e) {
+
+          console.error("Error al leer los datos de usuarios:", e);
+
+        }
+
+
+
+        /* ---------- Perfiles ---------- */
+
+        // Días únicos, sin vacíos y como número limpio: "03, 3,,"  ->  ["3"]
+
+        const splitDays = (v) => {
+
+          const list = Array.isArray(v) ? v : String(v ?? "").split(",");
+
+          const days = list
+
+            .map((d) => parseInt(String(d).trim(), 10))
+
+            .filter((n) => Number.isInteger(n) && n >= 1 && n <= 31);
+
+          return new Set(days.map(String));
+
+        };
+
+
+
+        // % de cierre trimestral (acepta "85", "85%", "85,5" o número)
+
+        const parsePercent = (raw) => {
+
+          const v = parseFloat(String(raw ?? "").replace("%", "").replace(",", ".").trim());
+
+          return Number.isNaN(v) ? -1 : v; // sin dato → al final
+
+        };
+
+
+
+        const capital = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+
+
+
+        const profiles = parsedProfiles
+
+          .filter((p) => p && typeof p.nombre === "string" && p.nombre.trim() !== "")
+
+          .map((p) => {
+
+            const days = {
+
+              gd: splitDays(p.gd),
+
+              gt: splitDays(p.gt),
+
+              smgd: splitDays(p.smgd),
+
+              smgn: splitDays(p.smgn),
+
+              git: splitDays(p.GIT ?? p.git),
+
+              gits: splitDays(p.GITS ?? p.gits),
+
+            };
+
+            return {
+
+              nombre: p.nombre.trim().replace(/\s+/g, " "),
+
+              pc: parsePercent(p.pc ?? p.porcentaje_cierre ?? p.porcentajeCierre),
+
+              days,
+
+              total: Object.values(days).reduce((acc, set) => acc + set.size, 0),
+
+              short: "",
+
+              compact: "",
+
+            };
+
+          });
+
+
+
+        // Orden por % de cierre (mayor a menor): dentro de cada turno los nombres
+
+        // se pintan en este orden, así queda primero el de mejor % de cierre.
+
+        // Empate: orden alfabético.
+
+        profiles.sort((a, b) => b.pc - a.pc || a.nombre.localeCompare(b.nombre, "es"));
+
+
+
+        // Nombres cortos ("Juan P."). Si dos asesores quedarían igual, se alarga la inicial
+
+        // del segundo nombre ("Juan Pé." / "Juan Pr.") hasta distinguirlos.
+
+        const assignShortNames = () => {
+
+          const parts = profiles.map((p) => p.nombre.split(" "));
+
+          const lens = profiles.map(() => 1);
+
+          const build = (i) =>
+
+            parts[i].length >= 2
+
+              ? parts[i][0] + " " + capital(parts[i][1].slice(0, lens[i])) + "."
+
+              : parts[i][0];
+
+
+
+          for (let round = 0; round < 10; round++) {
+
+            const groups = new Map();
+
+            profiles.forEach((_, i) => {
+
+              const key = build(i);
+
+              if (!groups.has(key)) groups.set(key, []);
+
+              groups.get(key).push(i);
+
+            });
+
+            let changed = false;
+
+            groups.forEach((idxs) => {
+
+              if (idxs.length < 2) return;
+
+              idxs.forEach((i) => {
+
+                if (parts[i].length >= 2 && lens[i] < parts[i][1].length) {
+
+                  lens[i]++;
+
+                  changed = true;
+
+                }
+
+              });
+
+            });
+
+            if (!changed) break;
+
+          }
+
+
+
+          // Último recurso (nombres idénticos): se agrega un número
+
+          const seen = new Map();
+
+          profiles.forEach((p, i) => {
+
+            const base = build(i);
+
+            const n = (seen.get(base) || 0) + 1;
+
+            seen.set(base, n);
+
+            p.short = n > 1 ? base + " (" + n + ")" : base;
+
+          });
+
+        };
+
+        assignShortNames();
+
+
+
+        // Iniciales únicas para el modo compacto ("SM", "JPé", "JPa"...)
+
+        const assignCompactNames = () => {
+
+          const parts = profiles.map((p) => p.nombre.split(" "));
+
+          const lens = profiles.map(() => 1);
+
+          const build = (i) =>
+
+            parts[i].length >= 2
+
+              ? parts[i][0].charAt(0).toUpperCase() + capital(parts[i][1].slice(0, lens[i]))
+
+              : capital(parts[i][0].slice(0, 2));
+
+          for (let round = 0; round < 10; round++) {
+
+            const groups = new Map();
+
+            profiles.forEach((_, i) => {
+
+              const key = build(i);
+
+              if (!groups.has(key)) groups.set(key, []);
+
+              groups.get(key).push(i);
+
+            });
+
+            let changed = false;
+
+            groups.forEach((idxs) => {
+
+              if (idxs.length < 2) return;
+
+              idxs.forEach((i) => {
+
+                if (parts[i].length >= 2 && lens[i] < parts[i][1].length) {
+
+                  lens[i]++;
+
+                  changed = true;
+
+                }
+
+              });
+
+            });
+
+            if (!changed) break;
+
+          }
+
+          profiles.forEach((p, i) => { p.compact = build(i); });
+
+        };
+
+        assignCompactNames();
+
+
+
+        /* ---------- Panel izquierdo ---------- */
+
+        const legendsContainer = document.getElementById("legendsContainer");
+
+        const headerSubtitle = document.getElementById("header-subtitle");
+
+        const legendItems = [];
+
+        const totalShifts = profiles.reduce((acc, p) => acc + p.total, 0);
+
+        const plural = (n, one, many) => n + " " + (n === 1 ? one : many);
+
+
+
+        const renderSubtitle = (focusedIdx) => {
+
+          if (profiles.length === 0) {
+
+            headerSubtitle.textContent = "";
+
+          } else if (focusedIdx === null) {
+
+            headerSubtitle.textContent =
+
+              plural(profiles.length, "asesor", "asesores") + " · " + plural(totalShifts, "guardia", "guardias");
+
+          } else {
+
+            const p = profiles[focusedIdx];
+
+            headerSubtitle.textContent = p.nombre + " · " + plural(p.total, "guardia", "guardias");
+
+          }
+
+        };
+
+
+
+        // Lo que se ve en el calendario según el asesor seleccionado
+
+        const parts = []; // { el, indices, badges: [{ el, idx }], center }
+
+        let focused = null;
+
+
+
+        const applyFocus = () => {
+
+          parts.forEach((rec) => {
+
+            let visible = 0;
+
+            rec.badges.forEach((b) => {
+
+              const show = focused === null || b.idx === focused;
+
+              b.el.classList.toggle("is-hidden", !show);
+
+              if (show) visible++;
+
+            });
+
+            rec.el.classList.toggle("has-active", visible > 0);
+
+            if (rec.center) rec.el.hidden = visible === 0;
+
+          });
+
+          legendItems.forEach((item, i) => {
+
+            const on = i === focused;
+
+            item.classList.toggle("active", on);
+
+            item.setAttribute("aria-pressed", String(on));
+
+          });
+
+          renderSubtitle(focused);
+
+        };
+
+
+
+        const setFocus = (idx) => {
+
+          focused = focused === idx ? null : idx;
+
+          applyFocus();
+
+        };
+
+
+
+        if (profiles.length === 0) {
+
+          const note = document.createElement("div");
+
+          note.className = "empty-note";
+
+          note.textContent = rawDataString
+
+            ? "No se pudieron leer los datos de los asesores."
+
+            : "No hay asesores con guardias registradas.";
+
+          legendsContainer.appendChild(note);
+
+          if (rawDataString) {
+
+            console.error("Datos recibidos sin usuarios válidos:", rawDataString);
+
+            const dump = document.createElement("div");
+
+            dump.className = "empty-dump";
+
+            dump.textContent = rawDataString.slice(0, 300);
+
+            legendsContainer.appendChild(dump);
+
+          }
+
+        } else {
+
+          profiles.forEach((prof, idx) => {
+
+            const item = document.createElement("div");
+
+            item.className = "legend-item";
+
+            item.tabIndex = 0;
+
+            item.setAttribute("role", "button");
+
+            item.setAttribute("aria-pressed", "false");
+
+
+
+            const nameEl = document.createElement("span");
+
+            nameEl.textContent = prof.nombre;
+
+            const shortEl = document.createElement("span");
+
+            shortEl.className = "legend-short";
+
+            shortEl.textContent = prof.short;
+
+
+
+            item.appendChild(nameEl);
+
+            item.appendChild(shortEl);
+
+            item.addEventListener("click", () => setFocus(idx));
+
+            item.addEventListener("keydown", (e) => {
+
+              if (e.key === "Enter" || e.key === " ") {
+
+                e.preventDefault();
+
+                setFocus(idx);
+
+              }
+
+            });
+
+            legendsContainer.appendChild(item);
+
+            legendItems.push(item);
+
+          });
+
+        }
+
+        renderSubtitle(null);
+
+
+
+        document.addEventListener("keydown", (e) => {
+
+          if (e.key === "Escape" && focused !== null) setFocus(focused);
+
+        });
+
+
+
+        document.getElementById("closeBtn").addEventListener("click", () => {
+
+          if (typeof walcu !== "undefined" && walcu.cancel) {
+
+            walcu.cancel();
+
+          } else {
+
+            console.log("Simulación: se ejecutaría walcu.cancel() aquí.");
+
+          }
+
+        });
+
+
+
+        /* ---------- Calendario ---------- */
+
+        const calendarEl = document.getElementById("calendar");
+
+        const now = new Date();
+
+        const currentMonthIndex = now.getMonth();
+
+        const currentYear = now.getFullYear();
+
+        const nextMonthIndex = (currentMonthIndex + 1) % 12;
+
+        const nextMonthYear = currentMonthIndex === 11 ? currentYear + 1 : currentYear;
+
+
+
+        // 'current' = mes actual completo; 'next' = solo los primeros 5 días del mes siguiente
+
+        const cellScope = (date) => {
+
+          const m = date.getMonth();
+
+          const y = date.getFullYear();
+
+          if (m === currentMonthIndex && y === currentYear) return "current";
+
+          if (m === nextMonthIndex && y === nextMonthYear && date.getDate() <= 5) return "next";
+
+          return null;
+
+        };
+
+
+
+        const monthShort = (date) =>
+
+          new Intl.DateTimeFormat("es-MX", { month: "short" }).format(date).replace(".", "");
+
+
+
+        const DENSE_FROM = 5; // desde cuántos asesores en un mismo turno se usan iniciales en filas
+
+
+
+        const makeBadge = (idx, dense) => {
+
+          const badge = document.createElement("span");
+
+          badge.className = "shift-badge";
+
+          badge.textContent = dense ? profiles[idx].compact : profiles[idx].short;
+
+          badge.title = profiles[idx].nombre;
+
+          badge.dataset.idx = String(idx);
+
+          return badge;
+
+        };
+
+
+
+        // Crea un turno (día, noche o GIT) con los asesores que lo cubren ese día
+
+        const buildPart = (el, field, dayNumber) => {
+
+          const indices = [];
+
+          profiles.forEach((prof, i) => {
+
+            if (prof.days[field].has(dayNumber)) indices.push(i);
+
+          });
+
+          const rec = { el, indices, badges: [], center: false };
+
+          const dense = indices.length >= DENSE_FROM;
+
+          indices.forEach((idx) => {
+
+            const badge = makeBadge(idx, dense);
+
+            el.appendChild(badge);
+
+            rec.badges.push({ el: badge, idx });
+
+          });
+
+          if (dense) el.classList.add("is-dense");
+
+          if (indices.length > 0) el.classList.add("has-active");
+
+          parts.push(rec);
+
+          return rec;
+
+        };
+
+
+
+        const updateNavButtons = () => {
+
+          const d = calendar.getDate();
+
+          const m = d.getMonth();
+
+          const y = d.getFullYear();
+
+          const prev = calendarEl.querySelector(".fc-prev-button");
+
+          const next = calendarEl.querySelector(".fc-next-button");
+
+          if (prev) prev.style.display = m === currentMonthIndex && y === currentYear ? "none" : "inline-block";
+
+          if (next) next.style.display = m === nextMonthIndex && y === nextMonthYear ? "none" : "inline-block";
+
+        };
+
+
+
+        let calendar = null;
+
+        try {
+
+          calendar = new FullCalendar.Calendar(calendarEl, {
+
+            initialView: "dayGridMonth",
+
+            locale: "es",
+
+            headerToolbar: { left: "title", center: "", right: "prev,next" },
+
+            fixedWeekCount: false,
+
+            height: "auto",
+
+
+
+            datesSet: updateNavButtons,
+
+
+
+            // Los días del otro mes que sí traen guardias se muestran con su mes ("1 ene")
+
+            dayCellClassNames: (arg) => (arg.isOther && cellScope(arg.date) ? ["has-data"] : []),
+
+            dayCellContent: (arg) => ({
+
+              html: arg.isOther && cellScope(arg.date)
+
+                ? arg.date.getDate() + " " + monthShort(arg.date)
+
+                : String(arg.date.getDate()),
+
+            }),
+
+
+
+            // Al cambiar de vista las celdas se vuelven a crear: se limpia el registro
+
+            dayCellWillUnmount: (info) => {
+
+              const container = info.el.querySelector(".split-day-container");
+
+              if (!container) return;
+
+              for (let i = parts.length - 1; i >= 0; i--) {
+
+                if (container.contains(parts[i].el)) parts.splice(i, 1);
+
+              }
+
+            },
+
+
+
+            dayCellDidMount: (info) => {
+
+              const scope = cellScope(info.date);
+
+              if (!scope) return;
+
+              const frame = info.el.querySelector(".fc-daygrid-day-frame");
+
+              if (!frame) return;
+
+
+
+              const isNext = scope === "next";
+
+              const dayNumber = String(info.date.getDate());
+
+              const dayOfWeek = info.date.getDay();
+
+              const fields = isNext
+
+                ? { day: "smgd", night: "smgn", git: "gits" }
+
+                : { day: "gd", night: "gt", git: "git" };
+
+
+
+              info.el.setAttribute(isNext ? "data-next-day" : "data-day", dayNumber);
+
+
+
+              const container = document.createElement("div");
+
+              container.className = "split-day-container";
+
+
+
+              const dayPart = document.createElement("div");
+
+              dayPart.className = "half-triangle day-shift";
+
+              const nightPart = document.createElement("div");
+
+              nightPart.className = "half-triangle night-shift";
+
+
+
+              buildPart(dayPart, fields.day, dayNumber);
+
+              buildPart(nightPart, fields.night, dayNumber);
+
+              container.appendChild(dayPart);
+
+              container.appendChild(nightPart);
+
+
+
+              // Centro de sábados (6) y domingos (0): GIT, solo si alguien lo cubre
+
+              if (dayOfWeek === 0 || dayOfWeek === 6) {
+
+                const center = document.createElement("div");
+
+                center.className = "weekend-center-btn";
+
+                const rec = buildPart(center, fields.git, dayNumber);
+
+                rec.center = true;
+
+                if (rec.indices.length > 0) container.appendChild(center);
+
+                else parts.pop(); // sin GIT ese día: no se registra
+
+              }
+
+
+
+              // Clic en un nombre del calendario: ver solo las guardias de esa persona
+
+              container.addEventListener("click", (e) => {
+
+                const badge = e.target.closest(".shift-badge");
+
+                if (!badge) return;
+
+                setFocus(Number(badge.dataset.idx));
+
+              });
+
+
+
+              frame.insertBefore(container, frame.firstChild);
+
+              if (focused !== null) applyFocus();
+
+            },
+
+          });
+
+          calendar.render();
+
+        } catch (err) {
+
+          // Si el calendario no carga (por ejemplo, sin acceso al CDN), el resto de la página sigue funcionando
+
+          console.error("No se pudo mostrar el calendario:", err);
+
+          calendarEl.textContent = "No se pudo cargar el calendario. Recarga la página.";
+
+        }
+
+      });
+
+    </script>
+
+  </body>
+
+</html>

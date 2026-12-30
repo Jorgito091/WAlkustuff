@@ -1,0 +1,5427 @@
+<!doctype html>
+
+
+
+<html lang="es">
+
+
+
+  <head>
+
+
+
+    <meta charset="UTF-8" />
+
+
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+
+
+    <title>Calendario de Guardias</title>
+
+
+
+    <link
+
+
+
+      href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.css"
+
+
+
+      rel="stylesheet"
+
+
+
+    />
+
+
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+
+
+
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+
+
+    <link
+
+
+
+      href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap"
+
+
+
+      rel="stylesheet"
+
+
+
+    />
+
+
+
+    <style>
+
+
+
+      :root {
+
+
+
+        --ink: #35364c; /* rgb(53, 54, 76) */
+
+
+
+        --ink-hover: #2a2b3d;
+
+
+
+        --ink-soft: #6a6c82;
+
+
+
+        --panel: #eceef2; /* fondo izquierdo */
+
+
+
+        --line: #b6b6b6; /* línea divisoria */
+
+
+
+        --line-soft: #d5d8df;
+
+
+
+        --paper: #ffffff; /* fondo derecho */
+
+
+
+        --day: #f0d58a;
+
+
+
+        --pending: #b26a00;
+
+
+
+        --weekend: #7b2d4a;
+
+
+
+      }
+
+
+
+
+
+
+
+      body {
+
+
+
+        font-family: "Hanken Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI",
+
+
+
+          Roboto, Helvetica, Arial, sans-serif;
+
+
+
+        background-color: var(--paper);
+
+
+
+        color: var(--ink);
+
+
+
+        margin: 0;
+
+
+
+        padding: 0;
+
+
+
+        box-sizing: border-box;
+
+
+
+        display: flex;
+
+
+
+        align-items: stretch;
+
+
+
+        min-height: 100vh;
+
+
+
+      }
+
+
+
+      .main-container {
+
+
+
+        width: 100%;
+
+
+
+        max-width: 100%;
+
+
+
+        display: flex;
+
+
+
+        gap: 0;
+
+
+
+        box-sizing: border-box;
+
+
+
+        align-items: stretch;
+
+
+
+        min-height: 100vh;
+
+
+
+      }
+
+
+
+
+
+
+
+      /* Panel izquierdo: usuario, leyenda y envío */
+
+
+
+      .sidebar-column {
+
+
+
+        order: -1;
+
+
+
+        flex: 0 0 300px;
+
+
+
+        box-sizing: border-box;
+
+
+
+        display: flex;
+
+
+
+        flex-direction: column;
+
+
+
+        justify-content: space-between;
+
+
+
+        background: var(--panel);
+
+
+
+        border-right: 1px solid var(--line);
+
+
+
+        padding: 32px 24px;
+
+
+
+      }
+
+
+
+      .sidebar-top {
+
+
+
+        display: flex;
+
+
+
+        flex-direction: column;
+
+
+
+        gap: 16px;
+
+
+
+      }
+
+
+
+      .sidebar-bottom {
+
+
+
+        padding-top: 24px;
+
+
+
+      }
+
+
+
+      #header-subtitle {
+
+
+
+        color: var(--ink-soft);
+
+
+
+        font-size: 0.82rem;
+
+
+
+        font-weight: 500;
+
+
+
+        line-height: 1.4;
+
+
+
+        margin-top: -6px;
+
+
+
+      }
+
+
+
+      .selected-count {
+
+
+
+        color: var(--ink);
+
+
+
+        font-size: 0.95rem;
+
+
+
+        font-weight: 700;
+
+
+
+      }
+
+
+
+      .legends-header-row {
+
+
+
+        font-size: 0.78rem;
+
+
+
+        font-weight: 600;
+
+
+
+        color: var(--ink-soft);
+
+
+
+        display: flex;
+
+
+
+        justify-content: space-between;
+
+
+
+        align-items: center;
+
+
+
+        margin-top: 8px;
+
+
+
+        border-top: 1px solid var(--line);
+
+
+
+        padding-top: 16px;
+
+
+
+        padding-bottom: 0;
+
+
+
+      }
+
+
+
+      .legends-container {
+
+
+
+        display: flex;
+
+
+
+        flex-direction: column;
+
+
+
+        gap: 2px;
+
+
+
+      }
+
+
+
+      .legend-item {
+
+
+
+        font-size: 0.88rem;
+
+
+
+        color: var(--ink);
+
+
+
+        display: flex;
+
+
+
+        justify-content: space-between;
+
+
+
+        align-items: center;
+
+
+
+      }
+
+
+
+
+
+
+
+      /* Panel derecho: calendario */
+
+
+
+      .calendar-column {
+
+
+
+        flex: 1;
+
+
+
+        min-width: 0;
+
+
+
+        box-sizing: border-box;
+
+
+
+        padding: 32px 36px;
+
+
+
+        background: var(--paper);
+
+
+
+      }
+
+
+
+      #calendar {
+
+
+
+        background: var(--paper);
+
+
+
+        width: 100%;
+
+
+
+      }
+
+
+
+      .fc {
+
+
+
+        --fc-border-color: var(--line-soft);
+
+
+
+        --fc-button-bg-color: transparent;
+
+
+
+        --fc-button-border-color: transparent;
+
+
+
+        --fc-button-text-color: var(--ink);
+
+
+
+        --fc-button-hover-bg-color: rgba(53, 54, 76, 0.08);
+
+
+
+        --fc-button-hover-border-color: transparent;
+
+
+
+        --fc-button-active-bg-color: rgba(53, 54, 76, 0.14);
+
+
+
+        --fc-button-active-border-color: transparent;
+
+
+
+        --fc-today-bg-color: transparent;
+
+
+
+        font-size: 0.9rem;
+
+
+
+      }
+
+
+
+      .fc .fc-button-primary:focus {
+
+
+
+        box-shadow: 0 0 0 2px var(--ink);
+
+
+
+      }
+
+
+
+      .fc-toolbar-title {
+
+
+
+        font-size: 1.5rem !important;
+
+
+
+        font-weight: 700;
+
+
+
+        letter-spacing: -0.02em;
+
+
+
+        color: var(--ink);
+
+
+
+        text-transform: capitalize;
+
+
+
+      }
+
+
+
+      .fc-col-header-cell-cushion {
+
+
+
+        font-weight: 600;
+
+
+
+        color: var(--ink-soft);
+
+
+
+        text-transform: capitalize;
+
+
+
+        font-size: 0.82rem;
+
+
+
+        padding-bottom: 12px !important;
+
+
+
+      }
+
+
+
+      /* Celdas amplias */
+
+
+
+      .fc-daygrid-day {
+
+
+
+        height: 140px !important;
+
+
+
+      }
+
+
+
+      .fc-daygrid-day-frame {
+
+
+
+        position: relative;
+
+
+
+        height: 100%;
+
+
+
+        display: flex;
+
+
+
+        flex-direction: column;
+
+
+
+      }
+
+
+
+      .fc-daygrid-day-top {
+
+
+
+        flex-direction: row !important;
+
+
+
+        justify-content: flex-end;
+
+
+
+        padding: 6px 8px;
+
+
+
+        z-index: 3;
+
+
+
+        pointer-events: none;
+
+
+
+      }
+
+
+
+      .fc-daygrid-day-number {
+
+
+
+        font-size: 0.85rem;
+
+
+
+        font-weight: 600;
+
+
+
+        color: var(--ink);
+
+
+
+        background: rgba(255, 255, 255, 0.92);
+
+
+
+        padding: 2px 6px;
+
+
+
+        border-radius: 4px;
+
+
+
+      }
+
+
+
+      .fc-day-today .fc-daygrid-day-number {
+
+
+
+        background: var(--ink);
+
+
+
+        color: #fff;
+
+
+
+      }
+
+
+
+      .fc-day-other .fc-daygrid-day-number {
+
+
+
+        opacity: 0.15;
+
+
+
+      }
+
+
+
+
+
+
+
+      /* Triángulos */
+
+
+
+      .split-day-container {
+
+
+
+        position: absolute;
+
+
+
+        top: 0;
+
+
+
+        left: 0;
+
+
+
+        width: 100%;
+
+
+
+        height: 100%;
+
+
+
+        display: flex;
+
+
+
+        z-index: 1;
+
+
+
+        overflow: hidden;
+
+
+
+        border-radius: 4px;
+
+
+
+      }
+
+
+
+
+
+
+
+      .half-triangle.day-shift {
+
+
+
+        position: absolute;
+
+
+
+        top: 0;
+
+
+
+        left: 0;
+
+
+
+        width: 100%;
+
+
+
+        height: 100%;
+
+
+
+        clip-path: polygon(0 0, 100% 0, 0 100%);
+
+
+
+        background-color: transparent;
+
+
+
+        transition: background-color 0.2s ease;
+
+
+
+        cursor: pointer;
+
+
+
+        display: flex;
+
+
+
+        flex-direction: column;
+
+
+
+        align-items: flex-start;
+
+
+
+        padding: 8px;
+
+
+
+        gap: 3px;
+
+
+
+      }
+
+
+
+      .half-triangle.day-shift:hover {
+
+
+
+        background-color: rgba(53, 54, 76, 0.06);
+
+
+
+      }
+
+
+
+      .half-triangle.day-shift.has-active {
+
+
+
+        background-color: var(--day);
+
+
+
+      }
+
+
+
+      .half-triangle.day-shift.occupied-other {
+
+
+
+        background-color: var(--panel);
+
+
+
+      }
+
+
+
+      .half-triangle.day-shift.occupied-other:hover {
+
+
+
+        background-color: #dde0e8;
+
+
+
+      }
+
+
+
+
+
+
+
+      .half-triangle.night-shift {
+
+
+
+        position: absolute;
+
+
+
+        top: 0;
+
+
+
+        left: 0;
+
+
+
+        width: 100%;
+
+
+
+        height: 100%;
+
+
+
+        clip-path: polygon(100% 0, 100% 100%, 0 100%);
+
+
+
+        background-color: transparent;
+
+
+
+        transition: background-color 0.2s ease;
+
+
+
+        cursor: pointer;
+
+
+
+        display: flex;
+
+
+
+        flex-direction: column;
+
+
+
+        align-items: flex-end;
+
+
+
+        justify-content: flex-end;
+
+
+
+        padding: 8px;
+
+
+
+        gap: 3px;
+
+
+
+        text-align: right;
+
+
+
+      }
+
+
+
+      .half-triangle.night-shift:hover {
+
+
+
+        background-color: rgba(53, 54, 76, 0.06);
+
+
+
+      }
+
+
+
+      .half-triangle.night-shift.has-active {
+
+
+
+        background-color: var(--ink);
+
+
+
+      }
+
+
+
+      .half-triangle.night-shift.occupied-other {
+
+
+
+        background-color: var(--panel);
+
+
+
+      }
+
+
+
+      .half-triangle.night-shift.occupied-other:hover {
+
+
+
+        background-color: #dde0e8;
+
+
+
+      }
+
+
+
+
+
+
+
+      .shift-badge {
+
+
+
+        background: #ffffff !important;
+
+
+
+        color: var(--ink) !important;
+
+
+
+        font-size: 0.65rem;
+
+
+
+        font-weight: 700;
+
+
+
+        padding: 2px 6px;
+
+
+
+        border-radius: 4px;
+
+
+
+        letter-spacing: 0.03em;
+
+
+
+        box-shadow: 0 0 0 1px rgba(53, 54, 76, 0.16), 0 1px 3px rgba(53, 54, 76, 0.2);
+
+
+
+      }
+
+
+
+
+
+
+
+      /* Botón central ampliado (2.5x) para Sábados y Domingos */
+
+
+
+      .weekend-center-btn {
+
+
+
+        position: absolute;
+
+
+
+        top: 50%;
+
+
+
+        left: 50%;
+
+
+
+        transform: translate(-50%, -50%);
+
+
+
+        z-index: 4;
+
+
+
+        width: 70px;
+
+
+
+        height: 70px;
+
+
+
+        background-color: transparent;
+
+
+
+        border: 2px solid #ffffff;
+
+
+
+        border-radius: 12px; /* Cuadrado con bordes redondeados */
+
+
+
+        cursor: pointer;
+
+
+
+        transition: background-color 0.2s ease, transform 0.15s ease;
+
+
+
+        box-shadow: 0 0 0 1px var(--line-soft), 0 3px 6px rgba(53, 54, 76, 0.15);
+
+
+
+        display: flex;
+
+
+
+        flex-direction: column;
+
+
+
+        align-items: center;
+
+
+
+        justify-content: center;
+
+
+
+        gap: 2px;
+
+
+
+        padding: 4px;
+
+
+
+      }
+
+
+
+      .weekend-center-btn:hover {
+
+
+
+        transform: translate(-50%, -50%) scale(1.03);
+
+
+
+      }
+
+
+
+      .weekend-center-btn.has-active {
+
+
+
+        background-color: var(--weekend); /* Color cuando está seleccionado */
+
+
+
+      }
+
+
+
+      .weekend-center-btn.occupied-other {
+
+
+
+        background-color: var(--panel);
+
+
+
+      }
+
+
+
+
+
+
+
+      /* Estilos del Botón, Spinner y Palomita */
+
+
+
+      .btn-submit {
+
+
+
+        background-color: var(--ink);
+
+
+
+        color: #fff;
+
+
+
+        border: none;
+
+
+
+        border-radius: 6px;
+
+
+
+        width: 100%;
+
+
+
+        padding: 14px;
+
+
+
+        font-family: inherit;
+
+
+
+        font-size: 0.92rem;
+
+
+
+        font-weight: 600;
+
+
+
+        cursor: pointer;
+
+
+
+        transition: background-color 0.2s ease;
+
+
+
+        display: flex;
+
+
+
+        justify-content: center;
+
+
+
+        align-items: center;
+
+
+
+        height: 48px;
+
+
+
+      }
+
+
+
+      .btn-submit:hover:not(:disabled) {
+
+
+
+        background-color: var(--ink-hover);
+
+
+
+      }
+
+
+
+      .btn-submit:focus-visible {
+
+
+
+        outline: 2px solid var(--ink);
+
+
+
+        outline-offset: 3px;
+
+
+
+      }
+
+
+
+      .btn-submit:disabled {
+
+
+
+        cursor: not-allowed;
+
+
+
+        opacity: 0.85;
+
+
+
+      }
+
+
+
+      /* Animación del Spinner (ruedita cargando) */
+
+
+
+      .spinner {
+
+
+
+        width: 20px;
+
+
+
+        height: 20px;
+
+
+
+        border: 3px solid rgba(255, 255, 255, 0.3);
+
+
+
+        border-radius: 50%;
+
+
+
+        border-top-color: #fff;
+
+
+
+        animation: spin 0.8s linear infinite;
+
+
+
+      }
+
+
+
+      @keyframes spin {
+
+
+
+        to {
+
+
+
+          transform: rotate(360deg);
+
+
+
+        }
+
+
+
+      }
+
+
+
+
+
+
+
+      /* Estilo para la palomita de éxito */
+
+
+
+      .success-checkmark {
+
+
+
+        display: inline-block;
+
+
+
+        font-size: 1.1rem;
+
+
+
+        color: #4ade80;
+
+
+
+        font-weight: bold;
+
+
+
+      }
+
+
+
+
+
+
+
+      /* Selector de usuario */
+
+
+
+      .user-picker {
+
+
+
+        display: flex;
+
+
+
+        flex-direction: column;
+
+
+
+        gap: 6px;
+
+
+
+      }
+
+
+
+      .user-picker label {
+
+
+
+        color: var(--ink-soft);
+
+
+
+        font-size: 0.78rem;
+
+
+
+        font-weight: 600;
+
+
+
+      }
+
+
+
+      #userSelect {
+
+
+
+        appearance: none;
+
+
+
+        -webkit-appearance: none;
+
+
+
+        width: 100%;
+
+
+
+        font-family: inherit;
+
+
+
+        font-size: 1.1rem;
+
+
+
+        font-weight: 700;
+
+
+
+        letter-spacing: -0.02em;
+
+
+
+        color: var(--ink);
+
+
+
+        background-color: #fff;
+
+
+
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2335364c' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+
+
+
+        background-repeat: no-repeat;
+
+
+
+        background-position: right 12px center;
+
+
+
+        border: 1px solid var(--line);
+
+
+
+        border-radius: 6px;
+
+
+
+        padding: 11px 34px 11px 12px;
+
+
+
+        cursor: pointer;
+
+
+
+        transition: border-color 0.2s ease;
+
+
+
+      }
+
+
+
+      #userSelect:hover {
+
+
+
+        border-color: var(--ink);
+
+
+
+      }
+
+
+
+      #userSelect:focus-visible {
+
+
+
+        outline: 2px solid var(--ink);
+
+
+
+        outline-offset: 2px;
+
+
+
+        border-color: var(--ink);
+
+
+
+      }
+
+
+
+      #userSelect:disabled {
+
+
+
+        cursor: not-allowed;
+
+
+
+        color: var(--ink-soft);
+
+
+
+      }
+
+
+
+
+
+
+
+      /* Leyenda interactiva */
+
+
+
+      .legend-item {
+
+
+
+        cursor: pointer;
+
+
+
+        padding: 8px 10px;
+
+
+
+        margin: 0 -10px;
+
+
+
+        border-radius: 6px;
+
+
+
+        border-left: 3px solid transparent;
+
+
+
+        transition: background-color 0.15s ease;
+
+
+
+      }
+
+
+
+      .legend-item:hover {
+
+
+
+        background-color: rgba(53, 54, 76, 0.07);
+
+
+
+      }
+
+
+
+      .legend-item:focus-visible {
+
+
+
+        outline: 2px solid var(--ink);
+
+
+
+        outline-offset: 1px;
+
+
+
+      }
+
+
+
+      .legend-item.dirty > span:first-child::after {
+
+
+
+        content: " •";
+
+
+
+        color: var(--pending);
+
+
+
+        font-weight: 700;
+
+
+
+      }
+
+
+
+      #pendingInfo {
+
+
+
+        color: var(--pending);
+
+
+
+        font-size: 0.78rem;
+
+
+
+        font-weight: 600;
+
+
+
+        line-height: 1.4;
+
+
+
+      }
+
+
+
+      .legend-item.active {
+
+
+
+        background-color: #fff;
+
+
+
+        border-left-color: var(--ink);
+
+
+
+        color: var(--ink);
+
+
+
+        font-weight: 700;
+
+
+
+        box-shadow: 0 1px 2px rgba(53, 54, 76, 0.08);
+
+
+
+      }
+
+
+
+
+
+
+
+      /* Aviso fijo cuando se pasan de las guardias recomendadas */
+
+      .selected-count.over {
+
+        color: #b3261e;
+
+      }
+
+      #limitWarning {
+
+        display: none;
+
+        background: #fdeceb;
+
+        border: 1px solid #f2b8b5;
+
+        border-left: 4px solid #b3261e;
+
+        color: #8c1d18;
+
+        border-radius: 6px;
+
+        padding: 10px 12px;
+
+        font-size: 0.8rem;
+
+        font-weight: 600;
+
+        line-height: 1.4;
+
+      }
+
+
+
+      /* Ventana emergente propia (no depende de alert(), que el navegador bloquea dentro de iframes) */
+
+      .modal-overlay {
+
+        display: none;
+
+        position: fixed;
+
+        inset: 0;
+
+        z-index: 99999;
+
+        background: rgba(53, 54, 76, 0.55);
+
+        align-items: center;
+
+        justify-content: center;
+
+        padding: 20px;
+
+        box-sizing: border-box;
+
+      }
+
+      .modal-overlay.open {
+
+        display: flex;
+
+      }
+
+      .modal-box {
+
+        background: #fff;
+
+        border-radius: 12px;
+
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+
+        max-width: 440px;
+
+        width: 100%;
+
+        padding: 24px;
+
+        box-sizing: border-box;
+
+        border-top: 5px solid #b3261e;
+
+      }
+
+      .modal-title {
+
+        font-size: 1.05rem;
+
+        font-weight: 700;
+
+        color: var(--ink);
+
+        margin-bottom: 12px;
+
+      }
+
+      .modal-body {
+
+        font-size: 0.9rem;
+
+        line-height: 1.5;
+
+        color: var(--ink);
+
+      }
+
+      .modal-body ul {
+
+        margin: 0 0 12px;
+
+        padding-left: 18px;
+
+      }
+
+      .modal-body li {
+
+        margin-bottom: 6px;
+
+      }
+
+      .modal-body p {
+
+        margin: 0;
+
+        font-weight: 600;
+
+      }
+
+      .modal-btn {
+
+        margin-top: 20px;
+
+      }
+
+
+
+      /* ===== Impresión (Cmd/Ctrl + P) ===== */
+
+
+
+      @page {
+
+
+
+        size: landscape;
+
+
+
+        margin: 8mm;
+
+
+
+      }
+
+
+
+
+
+
+
+      @media print {
+
+
+
+        /* Imprime los colores de fondo aunque "Gráficos de fondo" esté desactivado */
+
+
+
+        *,
+
+
+
+        *::before,
+
+
+
+        *::after {
+
+
+
+          -webkit-print-color-adjust: exact !important;
+
+
+
+          print-color-adjust: exact !important;
+
+
+
+        }
+
+
+
+
+
+
+
+        body,
+
+
+
+        .main-container {
+
+
+
+          min-height: 0;
+
+
+
+          display: block;
+
+
+
+        }
+
+
+
+
+
+
+
+        .main-container {
+
+
+
+          display: flex;
+
+
+
+          height: 192mm;
+
+
+
+          overflow: hidden;
+
+
+
+        }
+
+
+
+
+
+
+
+        .sidebar-column {
+
+
+
+          flex: 0 0 170px;
+
+
+
+          padding: 10px 12px;
+
+
+
+          height: 192mm;
+
+
+
+        }
+
+
+
+
+
+
+
+        .sidebar-bottom {
+
+
+
+          display: none;
+
+
+
+        }
+
+
+
+
+
+
+
+        .calendar-column {
+
+
+
+          padding: 4px 10px;
+
+
+
+        }
+
+
+
+
+
+
+
+        .fc .fc-toolbar-chunk:last-child {
+
+
+
+          display: none;
+
+
+
+        }
+
+
+
+
+
+
+
+        .fc-toolbar-title {
+
+
+
+          font-size: 1.15rem !important;
+
+
+
+        }
+
+
+
+
+
+
+
+        .fc-col-header-cell-cushion {
+
+
+
+          padding-bottom: 4px !important;
+
+
+
+        }
+
+
+
+
+
+
+
+        /* Todo el mes en una sola hoja horizontal */
+
+
+
+        .fc-daygrid-day {
+
+
+
+          height: 27mm !important;
+
+
+
+        }
+
+
+
+
+
+
+
+        .fc-daygrid-day-top {
+
+
+
+          padding: 3px 5px;
+
+
+
+        }
+
+
+
+
+
+
+
+        .fc-daygrid-day-number {
+
+
+
+          font-size: 0.7rem;
+
+
+
+          padding: 1px 4px;
+
+
+
+        }
+
+
+
+
+
+
+
+        .half-triangle {
+
+
+
+          padding: 4px !important;
+
+
+
+          gap: 2px !important;
+
+
+
+          cursor: default;
+
+
+
+        }
+
+
+
+
+
+
+
+        .shift-badge {
+
+
+
+          font-size: 0.5rem;
+
+
+
+          padding: 1px 3px;
+
+
+
+        }
+
+
+
+
+
+
+
+        .weekend-center-btn {
+
+
+
+          width: 36px;
+
+
+
+          height: 36px;
+
+
+
+          border-radius: 8px;
+
+
+
+          padding: 2px;
+
+
+
+        }
+
+
+
+
+
+
+
+        .half-triangle:hover,
+
+
+
+        .legend-item:hover {
+
+
+
+          background-color: inherit;
+
+
+
+        }
+
+
+
+      }
+
+
+
+
+
+
+
+      /* Media Queries para responsividad */
+
+
+
+      @media (max-width: 900px) {
+
+
+
+        .main-container {
+
+
+
+          flex-direction: column;
+
+
+
+        }
+
+
+
+        .sidebar-column {
+
+
+
+          flex: 0 0 auto;
+
+
+
+          border-right: none;
+
+
+
+          border-bottom: 1px solid var(--line);
+
+
+
+        }
+
+
+
+        .calendar-column {
+
+
+
+          padding: 20px 12px;
+
+
+
+        }
+
+
+
+      }
+
+
+
+      @media (max-width: 768px) {
+
+
+
+        .weekend-center-btn {
+
+
+
+          width: 50px;
+
+
+
+          height: 50px;
+
+
+
+          border-radius: 8px;
+
+
+
+        }
+
+
+
+      }
+
+
+
+    </style>
+
+
+
+  </head>
+
+
+
+  <body>
+
+
+
+    <div class="main-container">
+
+
+
+      <!-- Columna Izquierda: Calendario (75%) -->
+
+
+
+      <div class="calendar-column"><div id="calendar"></div></div>
+
+
+
+
+
+
+
+
+
+
+
+      <!-- Columna Derecha: Panel (25%) -->
+
+
+
+      <div class="sidebar-column">
+
+
+
+        <div class="sidebar-top">
+
+
+
+          <div class="user-picker">
+
+
+
+            <label for="userSelect">Guardias de</label>
+
+
+
+            <select id="userSelect"></select>
+
+
+
+          </div>
+
+
+
+          <div id="selectedCount" class="selected-count">Guardias colocadas: 0</div>
+
+
+
+          <div id="header-subtitle"></div>
+
+
+
+          <div id="limitWarning" role="alert"></div>
+
+
+
+          <div id="pendingInfo" style="display:none;"></div>
+
+
+
+          <div class="legends-header-row">
+
+
+
+            <span>Nombre</span> <span>Iniciales</span>
+
+
+
+          </div>
+
+
+
+          <div class="legends-container" id="legendsContainer"></div>
+
+
+
+        </div>
+
+
+
+
+
+
+
+
+
+
+
+        <div class="sidebar-bottom">
+
+
+
+          <button id="submitBtn" class="btn-submit">
+
+
+
+            <span>Enviar Selección</span>
+
+
+
+          </button>
+
+
+
+        </div>
+
+
+
+      </div>
+
+
+
+    </div>
+
+
+
+
+
+
+
+
+
+
+
+    <!-- Ventana emergente de avisos -->
+
+    <div id="modalOverlay" class="modal-overlay" role="alertdialog" aria-modal="true" aria-labelledby="modalTitle">
+
+      <div class="modal-box">
+
+        <div id="modalTitle" class="modal-title"></div>
+
+        <div id="modalBody" class="modal-body"></div>
+
+        <button id="modalClose" class="btn-submit modal-btn" type="button">Entendido</button>
+
+      </div>
+
+    </div>
+
+
+
+    <!-- FullCalendar JS -->
+
+
+
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.js"></script>
+
+
+
+    <script>
+
+
+
+      document.addEventListener("DOMContentLoaded", function () {
+
+
+
+        const rawDataString = `{{d0fod.text.value}}`.trim();
+
+
+
+
+
+
+
+        // Lector tolerante de los datos inyectados: acepta un arreglo, un objeto,
+
+
+
+        // objetos pegados ({...}{...} o {...},{...}), comillas escapadas (&quot;),
+
+
+
+        // comas sobrantes y ids sin comillas. Un objeto dañado no tira a los demás.
+
+
+
+        const parseProfilesData = (raw) => {
+
+
+
+          if (!raw) return [];
+
+
+
+          let text = raw;
+
+
+
+          if (/&quot;|&#34;/.test(text)) {
+
+
+
+            text = text
+
+
+
+              .replace(/&quot;|&#34;/g, '"')
+
+
+
+              .replace(/&#39;|&apos;/g, "'")
+
+
+
+              .replace(/&amp;/g, "&");
+
+
+
+          }
+
+
+
+
+
+
+
+          const tryParse = (t) => {
+
+
+
+            try {
+
+
+
+              const v = JSON.parse(t);
+
+
+
+              return Array.isArray(v) ? v : [v];
+
+
+
+            } catch (e) {
+
+
+
+              return null;
+
+
+
+            }
+
+
+
+          };
+
+
+
+
+
+
+
+          const repair = (t) =>
+
+
+
+            t
+
+
+
+              // Falta la comilla de cierre del campo anterior a "id":  "GITS":",,,"id":"..."
+
+
+
+              .replace(/("[A-Za-z_]+"\s*:\s*"[^"]*),\s*("(?:id|_id)"\s*:)/g, '$1",$2')
+
+
+
+              .replace(/,\s*([}\]])/g, "$1")
+
+
+
+              .replace(/("(?:id|_id)"\s*:\s*)([^"\s,}\[{][^,}\s]*)/g, (m, k, v) =>
+
+
+
+                /^(null|true|false)$/.test(v) ? m : k + '"' + v + '"'
+
+
+
+              );
+
+
+
+
+
+
+
+          const splitObjects = (t) => {
+
+
+
+            const out = [];
+
+
+
+            let depth = 0, start = -1, inStr = false, esc = false;
+
+
+
+            for (let i = 0; i < t.length; i++) {
+
+
+
+              const c = t[i];
+
+
+
+              if (inStr) {
+
+
+
+                if (esc) esc = false;
+
+
+
+                else if (c === "\\") esc = true;
+
+
+
+                else if (c === '"') inStr = false;
+
+
+
+                continue;
+
+
+
+              }
+
+
+
+              if (c === '"') { inStr = true; continue; }
+
+
+
+              if (c === "{") {
+
+
+
+                if (depth === 0) start = i;
+
+
+
+                depth++;
+
+
+
+              } else if (c === "}") {
+
+
+
+                depth--;
+
+
+
+                if (depth === 0 && start >= 0) {
+
+
+
+                  out.push(t.slice(start, i + 1));
+
+
+
+                  start = -1;
+
+
+
+                }
+
+
+
+                if (depth < 0) depth = 0;
+
+
+
+              }
+
+
+
+            }
+
+
+
+            return out;
+
+
+
+          };
+
+
+
+
+
+
+
+          let result =
+
+
+
+            tryParse(text) ||
+
+
+
+            tryParse("[" + text + "]") ||
+
+
+
+            tryParse("[" + text.replace(/\}\s*\{/g, "},{") + "]");
+
+
+
+          if (result) return result;
+
+
+
+
+
+
+
+          text = repair(text);
+
+
+
+          result =
+
+
+
+            tryParse(text) ||
+
+
+
+            tryParse("[" + text + "]") ||
+
+
+
+            tryParse("[" + text.replace(/\}\s*\{/g, "},{") + "]");
+
+
+
+          if (result) return result;
+
+
+
+
+
+
+
+          result = [];
+
+
+
+          splitObjects(text).forEach((obj) => {
+
+
+
+            const parsed = tryParse(obj);
+
+
+
+            if (parsed) result.push(...parsed);
+
+
+
+            else console.error("No se pudo leer este bloque de datos:", obj);
+
+
+
+          });
+
+
+
+          return result;
+
+
+
+        };
+
+
+
+
+
+
+
+        let parsedProfiles = [];
+
+
+
+        try {
+
+
+
+          parsedProfiles = parseProfilesData(rawDataString);
+
+
+
+        } catch (e) {
+
+
+
+          console.error("Error al leer los datos de usuarios:", e);
+
+
+
+          parsedProfiles = [];
+
+
+
+        }
+
+
+
+
+
+
+
+
+
+
+
+        const getInitials = (name) => {
+
+
+
+          if (!name || name.trim() === "") return "US";
+
+
+
+          return name
+
+
+
+            .trim()
+
+
+
+            .split(" ")
+
+
+
+            .filter((word) => word.length > 0)
+
+
+
+            .map((word) => word[0].toUpperCase())
+
+
+
+            .join("");
+
+
+
+        };
+
+
+
+
+
+
+
+        // Días únicos y sin vacíos: "3,,"  ->  ["3"],  "4,26,4,26"  ->  ["4","26"]
+
+
+
+        const splitDays = (v) =>
+
+
+
+          v
+
+
+
+            ? Array.from(new Set(v.toString().split(",").map((d) => d.trim()).filter(Boolean)))
+
+
+
+            : [];
+
+
+
+
+
+
+
+
+
+
+
+        const profiles = parsedProfiles
+
+
+
+          .filter((p) => p && p.nombre && p.nombre.trim() !== "")
+
+
+
+          .map((p) => {
+
+
+
+            const rawId = p.id ?? p._id ?? p.user_id ?? p.userId ?? p.usuario_id ?? p.id_usuario;
+
+
+
+            // GE = número de guardias recomendadas (se acepta el campo anterior como respaldo)
+
+            // Se busca la clave sin importar mayúsculas/espacios y se toma el primer número
+
+            // que traiga (tolera valores como "6", " 6 ", "6,," o "6,6").
+
+            const keyOf = (name) => Object.keys(p).find((k) => k.trim().toLowerCase() === name);
+
+            const qtyKey = keyOf("ge") ?? keyOf("cantidad_de_guardias");
+
+            const qtyVal = qtyKey === undefined ? null : p[qtyKey];
+
+            const qtyMatch = String(Array.isArray(qtyVal) ? qtyVal[0] : qtyVal ?? "").match(/\d+(?:[.,]\d+)?/);
+
+            const rawQty = qtyMatch ? qtyMatch[0].replace(",", ".") : undefined;
+
+            if (rawQty === undefined) {
+
+              console.warn("Sin guardias recomendadas (GE) para " + p.nombre + ". Campos recibidos: " + Object.keys(p).join(", "));
+
+            }
+
+
+
+            return {
+
+
+
+              id:
+
+
+
+                rawId === undefined || rawId === null
+
+
+
+                  ? ""
+
+
+
+                  : typeof rawId === "object"
+
+
+
+                  ? String(rawId.$oid ?? rawId._id ?? rawId.id ?? "")
+
+
+
+                  : String(rawId).trim(),
+
+
+
+              cantidad:
+
+
+
+                rawQty !== undefined && rawQty !== null && String(rawQty).trim() !== ""
+
+
+
+                  ? String(rawQty).trim()
+
+
+
+                  : null,
+
+
+
+              raw: p,
+
+
+
+              nombre: p.nombre.trim(),
+
+
+
+              iniciales: getInitials(p.nombre),
+
+
+
+              gd: splitDays(p.gd),
+
+
+
+              gt: splitDays(p.gt),
+
+
+
+              smgd: splitDays(p.smgd),
+
+
+
+              smgn: splitDays(p.smgn),
+
+
+
+              git: splitDays(p.GIT ?? p.git),
+
+
+
+              gits: splitDays(p.GITS ?? p.gits),
+
+
+
+            };
+
+
+
+          });
+
+
+
+
+
+
+
+
+
+
+
+        // Caché en memoria: lo último enviado con éxito (o cargado del servidor) por usuario.
+
+
+
+        // Lo que se edita vive en el propio perfil, así que no hace falta volver a pedir
+
+
+
+        // las guardias al servidor entre un envío y otro.
+
+
+
+        const SHIFT_FIELDS = ["gd", "gt", "smgd", "smgn", "git", "gits"];
+
+
+
+        const snapshotOf = (prof) =>
+
+
+
+          JSON.stringify(
+
+
+
+            SHIFT_FIELDS.map((f) => prof[f].slice().sort((a, b) => Number(a) - Number(b)))
+
+
+
+          );
+
+
+
+        profiles.forEach((prof) => {
+
+
+
+          prof.saved = snapshotOf(prof);
+
+
+
+        });
+
+
+
+        const isDirty = (prof) => snapshotOf(prof) !== prof.saved;
+
+
+
+
+
+
+
+
+
+
+
+        const legendsContainer = document.getElementById("legendsContainer");
+
+
+
+        const selectedCount = document.getElementById("selectedCount");
+
+
+
+        const userSelect = document.getElementById("userSelect");
+
+
+
+        const headerSubtitle = document.getElementById("header-subtitle");
+
+
+
+        const submitBtn = document.getElementById("submitBtn");
+
+
+
+        let renderSubmitStateRef = () => {};
+
+
+
+        const pendingInfo = document.getElementById("pendingInfo");
+
+
+
+
+
+
+
+
+
+
+
+        const activeCurrentDays = new Set();
+
+
+
+        const activeCurrentNights = new Set();
+
+
+
+        const activeNextDays = new Set();
+
+
+
+        const activeNextNights = new Set();
+
+
+
+        const activeCurrentGitDays = new Set();
+
+
+
+        const activeNextGitDays = new Set();
+
+
+
+
+
+
+
+        // Relación entre el perfil y los Set activos del usuario seleccionado
+
+
+
+        const stateMap = [
+
+
+
+          ["gd", activeCurrentDays],
+
+
+
+          ["gt", activeCurrentNights],
+
+
+
+          ["smgd", activeNextDays],
+
+
+
+          ["smgn", activeNextNights],
+
+
+
+          ["git", activeCurrentGitDays],
+
+
+
+          ["gits", activeNextGitDays],
+
+
+
+        ];
+
+
+
+
+
+
+
+        const numSort = (a, b) => Number(a) - Number(b);
+
+
+
+
+
+
+
+        let selectedIndex = -1;
+
+
+
+        const getSelectedProfile = () => profiles[selectedIndex] || null;
+
+
+
+
+
+
+
+
+
+
+
+        const limitWarning = document.getElementById("limitWarning");
+
+
+
+        const updateSelectedCount = () => {
+
+
+
+          const totalSelected = stateMap.reduce((acc, [, set]) => acc + set.size, 0);
+
+
+
+          selectedCount.textContent = `Guardias colocadas: ${totalSelected}`;
+
+
+
+          // Aviso visible mientras el asesor seleccionado tenga más guardias de las recomendadas
+
+          const sel = getSelectedProfile();
+
+          const limit = sel && sel.cantidad !== null ? Number(sel.cantidad) : NaN;
+
+          const over = Number.isFinite(limit) && totalSelected > limit;
+
+          selectedCount.classList.toggle("over", over);
+
+          if (over) {
+
+            const extra = totalSelected - limit;
+
+            limitWarning.textContent =
+
+              "Tienes " + extra + (extra === 1 ? " guardia" : " guardias") +
+
+              " de más (recomendadas: " + limit + "). Quita guardias para poder enviar.";
+
+            limitWarning.style.display = "block";
+
+          } else {
+
+            limitWarning.textContent = "";
+
+            limitWarning.style.display = "none";
+
+          }
+
+
+
+        };
+
+
+
+        // Ventana emergente propia: alert() se bloquea dentro de iframes (como el del CRM)
+
+        const modalOverlay = document.getElementById("modalOverlay");
+
+        const modalTitle = document.getElementById("modalTitle");
+
+        const modalBody = document.getElementById("modalBody");
+
+        const modalClose = document.getElementById("modalClose");
+
+
+
+        const closeModal = () => modalOverlay.classList.remove("open");
+
+
+
+        const showModal = (title, items, footer) => {
+
+          modalTitle.textContent = title;
+
+          modalBody.textContent = "";
+
+          if (items && items.length) {
+
+            const ul = document.createElement("ul");
+
+            items.forEach((t) => {
+
+              const li = document.createElement("li");
+
+              li.textContent = t;
+
+              ul.appendChild(li);
+
+            });
+
+            modalBody.appendChild(ul);
+
+          }
+
+          if (footer) {
+
+            const p = document.createElement("p");
+
+            p.textContent = footer;
+
+            modalBody.appendChild(p);
+
+          }
+
+          modalOverlay.classList.add("open");
+
+          modalClose.focus();
+
+        };
+
+
+
+        modalClose.addEventListener("click", closeModal);
+
+        modalOverlay.addEventListener("click", (e) => {
+
+          if (e.target === modalOverlay) closeModal();
+
+        });
+
+        document.addEventListener("keydown", (e) => {
+
+          if (e.key === "Escape") closeModal();
+
+        });
+
+
+
+
+
+
+
+        // Guarda en memoria (en el perfil) lo que hay en los Set del usuario seleccionado
+
+
+
+        const syncToProfile = () => {
+
+
+
+          const prof = getSelectedProfile();
+
+
+
+          if (!prof) return;
+
+
+
+          stateMap.forEach(([field, set]) => {
+
+
+
+            prof[field] = Array.from(set).sort(numSort);
+
+
+
+          });
+
+
+
+          refreshDirtyMarks();
+
+
+
+        };
+
+
+
+
+
+
+
+        // Marca a los usuarios con cambios que aún no se han enviado
+
+
+
+        function refreshDirtyMarks() {
+
+
+
+          const dirtyNames = [];
+
+
+
+          profiles.forEach((prof, i) => {
+
+
+
+            const dirty = isDirty(prof);
+
+
+
+            if (dirty) dirtyNames.push(prof.nombre);
+
+
+
+            if (legendItems[i]) legendItems[i].classList.toggle("dirty", dirty);
+
+
+
+            if (userSelect.options[i]) {
+
+
+
+              userSelect.options[i].textContent = dirty ? prof.nombre + " •" : prof.nombre;
+
+
+
+            }
+
+
+
+          });
+
+
+
+          if (dirtyNames.length > 0) {
+
+
+
+            pendingInfo.textContent = "Sin enviar: " + dirtyNames.join(", ");
+
+
+
+            pendingInfo.style.display = "";
+
+
+
+          } else {
+
+
+
+            pendingInfo.textContent = "";
+
+
+
+            pendingInfo.style.display = "none";
+
+
+
+          }
+
+
+
+        }
+
+
+
+
+
+
+
+
+
+
+
+        // ---------- Selector y leyendas ----------
+
+
+
+        const legendItems = [];
+
+
+
+
+
+
+
+        if (profiles.length === 0) {
+
+
+
+          const emptyMsg = document.createElement("div");
+
+
+
+          emptyMsg.style.cssText = "font-size:0.8rem; color:#888; line-height:1.4;";
+
+
+
+          emptyMsg.textContent = rawDataString
+
+
+
+            ? "No se pudieron leer los usuarios. Datos recibidos (primeros 300 caracteres):"
+
+
+
+            : "No hay usuarios registrados.";
+
+
+
+          legendsContainer.appendChild(emptyMsg);
+
+
+
+          if (rawDataString) {
+
+
+
+            console.error("Datos recibidos sin usuarios válidos:", rawDataString);
+
+
+
+            const dump = document.createElement("div");
+
+
+
+            dump.style.cssText = "font-size:0.7rem; color:#b45309; word-break:break-all; line-height:1.3;";
+
+
+
+            dump.textContent = rawDataString.slice(0, 300);
+
+
+
+            legendsContainer.appendChild(dump);
+
+
+
+          }
+
+
+
+          const opt = document.createElement("option");
+
+
+
+          opt.textContent = "Sin usuarios";
+
+
+
+          userSelect.appendChild(opt);
+
+
+
+          userSelect.disabled = true;
+
+
+
+          submitBtn.disabled = true;
+
+
+
+          headerSubtitle.style.display = "none";
+
+
+
+        } else {
+
+
+
+          profiles.forEach((prof, idx) => {
+
+
+
+            const opt = document.createElement("option");
+
+
+
+            opt.value = String(idx);
+
+
+
+            opt.textContent = prof.nombre;
+
+
+
+            userSelect.appendChild(opt);
+
+
+
+
+
+
+
+            const item = document.createElement("div");
+
+
+
+            item.className = "legend-item";
+
+
+
+            item.tabIndex = 0;
+
+
+
+            item.setAttribute("role", "button");
+
+
+
+            const nameEl = document.createElement("span");
+
+
+
+            nameEl.textContent = prof.nombre;
+
+
+
+            const initEl = document.createElement("span");
+
+
+
+            initEl.style.cssText = "font-weight:700; color:#35364c;";
+
+
+
+            initEl.textContent = prof.iniciales;
+
+
+
+            item.appendChild(nameEl);
+
+
+
+            item.appendChild(initEl);
+
+
+
+            item.addEventListener("click", () => selectUser(idx));
+
+
+
+            item.addEventListener("keydown", (e) => {
+
+
+
+              if (e.key === "Enter" || e.key === " ") {
+
+
+
+                e.preventDefault();
+
+
+
+                selectUser(idx);
+
+
+
+              }
+
+
+
+            });
+
+
+
+            legendsContainer.appendChild(item);
+
+
+
+            legendItems.push(item);
+
+
+
+          });
+
+
+
+        }
+
+
+
+
+
+
+
+        userSelect.addEventListener("change", () => {
+
+
+
+          selectUser(Number(userSelect.value));
+
+
+
+        });
+
+
+
+
+
+
+
+
+
+
+
+        // ---------- Pintado de celdas ----------
+
+
+
+        // Registro de celdas montadas: elemento -> contexto
+
+
+
+        const cellRegistry = new Map();
+
+
+
+
+
+
+
+        const paintPart = (el, field, activeSet, dayNumber) => {
+
+
+
+          el.querySelectorAll(".shift-badge").forEach((b) => b.remove());
+
+
+
+          el.classList.remove("has-active", "occupied-other");
+
+
+
+
+
+
+
+          const selected = getSelectedProfile();
+
+
+
+          let hasSelectedActive = activeSet.has(dayNumber);
+
+
+
+          let hasOtherActive = false;
+
+
+
+
+
+
+
+          profiles.forEach((prof) => {
+
+
+
+            const isSelected = prof === selected;
+
+
+
+            const hasDay = isSelected ? activeSet.has(dayNumber) : prof[field].includes(dayNumber);
+
+
+
+            if (!hasDay) return;
+
+
+
+
+
+
+
+            const badge = document.createElement("span");
+
+
+
+            badge.className = "shift-badge";
+
+
+
+            badge.textContent = prof.iniciales;
+
+
+
+            el.appendChild(badge);
+
+
+
+
+
+
+
+            if (!isSelected) hasOtherActive = true;
+
+
+
+          });
+
+
+
+
+
+
+
+          if (hasSelectedActive) {
+
+
+
+            el.classList.add("has-active");
+
+
+
+          } else if (hasOtherActive) {
+
+
+
+            el.classList.add("occupied-other");
+
+
+
+          }
+
+
+
+        };
+
+
+
+
+
+
+
+        const refreshCell = (ctx) => {
+
+
+
+          const { dayNumber, isNextMonth, dayPart, nightPart, centerBtn } = ctx;
+
+
+
+          paintPart(
+
+
+
+            dayPart,
+
+
+
+            isNextMonth ? "smgd" : "gd",
+
+
+
+            isNextMonth ? activeNextDays : activeCurrentDays,
+
+
+
+            dayNumber
+
+
+
+          );
+
+
+
+          paintPart(
+
+
+
+            nightPart,
+
+
+
+            isNextMonth ? "smgn" : "gt",
+
+
+
+            isNextMonth ? activeNextNights : activeCurrentNights,
+
+
+
+            dayNumber
+
+
+
+          );
+
+
+
+          if (centerBtn) {
+
+
+
+            paintPart(
+
+
+
+              centerBtn,
+
+
+
+              isNextMonth ? "gits" : "git",
+
+
+
+              isNextMonth ? activeNextGitDays : activeCurrentGitDays,
+
+
+
+              dayNumber
+
+
+
+            );
+
+
+
+          }
+
+
+
+        };
+
+
+
+
+
+
+
+        const refreshAllCells = () => {
+
+
+
+          cellRegistry.forEach((ctx) => refreshCell(ctx));
+
+
+
+        };
+
+
+
+
+
+
+
+
+
+
+
+        // ---------- Carga del estado del usuario seleccionado ----------
+
+
+
+        function loadUserState(index) {
+
+
+
+          stateMap.forEach(([, set]) => set.clear());
+
+
+
+          const prof = profiles[index];
+
+
+
+          if (prof) {
+
+
+
+            stateMap.forEach(([field, set]) => {
+
+
+
+              prof[field].forEach((d) => set.add(d));
+
+
+
+            });
+
+
+
+          }
+
+
+
+        }
+
+
+
+
+
+
+
+        function selectUser(index) {
+
+
+
+          if (index < 0 || index >= profiles.length) return;
+
+
+
+          selectedIndex = index;
+
+
+
+          const prof = profiles[index];
+
+
+
+
+
+
+
+          loadUserState(index);
+
+
+
+
+
+
+
+          userSelect.value = String(index);
+
+
+
+          legendItems.forEach((item, i) => {
+
+
+
+            item.classList.toggle("active", i === index);
+
+
+
+            if (i === index) item.setAttribute("aria-current", "true");
+
+
+
+            else item.removeAttribute("aria-current");
+
+
+
+          });
+
+
+
+
+
+
+
+          if (prof.cantidad !== null) {
+
+
+
+            headerSubtitle.textContent = `Guardias recomendadas: ${prof.cantidad}`;
+
+
+
+            headerSubtitle.style.display = "";
+
+
+
+          } else {
+
+
+
+            headerSubtitle.textContent = "";
+
+
+
+            headerSubtitle.style.display = "none";
+
+
+
+          }
+
+
+
+
+
+
+
+          refreshAllCells();
+
+
+
+          updateSelectedCount();
+
+
+
+          renderSubmitStateRef();
+
+
+
+        }
+
+
+
+
+
+
+
+        // Usuario por defecto: el que coincide con el usuario logueado, o el primero
+
+
+
+        if (profiles.length > 0) {
+
+
+
+          const loggedId = "{{ydblb.user._id}}".trim();
+
+
+
+          let defaultIndex = loggedId ? profiles.findIndex((p) => p.id && p.id === loggedId) : -1;
+
+
+
+          if (defaultIndex < 0) defaultIndex = 0;
+
+
+
+          // Se fija el índice antes del primer render del calendario
+
+
+
+          selectedIndex = defaultIndex;
+
+
+
+          loadUserState(defaultIndex);
+
+
+
+        }
+
+
+
+
+
+
+
+
+
+
+
+        // ---------- Estado del botón y envío ----------
+
+
+
+        // Cada asesor con cambios sin enviar genera su propia petición POST.
+
+
+
+        // Cada uno lleva su propio estado de envío (idle | sending | ok).
+
+
+
+        const SUBMIT_LABEL = "Enviar Selección";
+
+
+
+        const pendingProfiles = () => profiles.filter((p) => isDirty(p));
+
+
+
+        // Total de guardias colocadas por un asesor (mismo conteo que "Guardias colocadas")
+
+        const countShifts = (prof) =>
+
+          SHIFT_FIELDS.reduce((acc, f) => acc + prof[f].length, 0);
+
+
+
+        // true si tiene una cantidad sugerida numérica y la superó.
+
+        // Sin cantidad sugerida (null o no numérica) no hay restricción.
+
+        const isOverLimit = (prof) => {
+
+          if (prof.cantidad === null) return false;
+
+          const limit = Number(prof.cantidad);
+
+          if (!Number.isFinite(limit)) return false;
+
+          return countShifts(prof) > limit;
+
+        };
+
+
+
+
+
+
+
+        function renderSubmitState() {
+
+
+
+          const btnContent = submitBtn.querySelector("span");
+
+
+
+          if (profiles.length === 0) return;
+
+
+
+          const anySending = profiles.some((p) => p.status === "sending");
+
+
+
+          const anyOk = profiles.some((p) => p.status === "ok");
+
+
+
+
+
+
+
+          if (anySending) {
+
+
+
+            submitBtn.disabled = true;
+
+
+
+            btnContent.innerHTML = '<div class="spinner"></div>';
+
+
+
+          } else if (anyOk && pendingProfiles().length === 0) {
+
+
+
+            submitBtn.disabled = true;
+
+
+
+            btnContent.innerHTML = '<span class="success-checkmark">✓ ¡Enviado!</span>';
+
+
+
+          } else {
+
+
+
+            submitBtn.disabled = false;
+
+
+
+            btnContent.textContent = SUBMIT_LABEL;
+
+
+
+          }
+
+
+
+        }
+
+
+
+        renderSubmitStateRef = renderSubmitState;
+
+
+
+        if (profiles.length > 0) renderSubmitState();
+
+
+
+
+
+
+
+        const ENDPOINT_URL = "https://portal.crm.walcu.com/endpoints/famous-rising-victory/endp-calendarioguardias-20";
+
+
+
+        // Espera hasta 2 minutos la respuesta antes de cancelar la petición
+
+
+
+        const REQUEST_TIMEOUT_MS = 120000;
+
+
+
+        const joinDays = (arr) => arr.slice().sort(numSort).join(",");
+
+
+
+
+
+
+
+        // Envía los datos de UN asesor (una petición). Devuelve { ok, msg }.
+
+
+
+        async function sendProfile(prof) {
+
+
+
+          prof.status = "sending";
+
+
+
+          renderSubmitState();
+
+
+
+
+
+
+
+          const payload = {
+
+
+
+            id: prof.id,
+
+
+
+            GD: joinDays(prof.gd),
+
+
+
+            GN: joinDays(prof.gt),
+
+
+
+            SMGD: joinDays(prof.smgd),
+
+
+
+            SMGN: joinDays(prof.smgn),
+
+
+
+            GIT: joinDays(prof.git),
+
+
+
+            GITS: joinDays(prof.gits)
+
+
+
+          };
+
+
+
+
+
+
+
+          // Lo que se está enviando ahora (por si se edita algo más mientras responde el servidor)
+
+
+
+          const sentSnapshot = snapshotOf(prof);
+
+
+
+
+
+
+
+          const controller = new AbortController();
+
+
+
+          const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+
+
+
+
+
+
+
+          try {
+
+
+
+            const response = await fetch(ENDPOINT_URL, {
+
+
+
+              method: "POST",
+
+
+
+              headers: { "Content-Type": "application/json" },
+
+
+
+              body: JSON.stringify(payload),
+
+
+
+              signal: controller.signal,
+
+
+
+            });
+
+
+
+            clearTimeout(timeoutId);
+
+
+
+
+
+
+
+            // Solo cuenta como enviado cuando el servidor responde 200
+
+
+
+            if (response.status === 200) {
+
+
+
+              prof.saved = sentSnapshot;
+
+
+
+              prof.status = "ok";
+
+
+
+              setTimeout(() => {
+
+
+
+                if (prof.status === "ok") {
+
+
+
+                  prof.status = "idle";
+
+
+
+                  renderSubmitState();
+
+
+
+                }
+
+
+
+              }, 2500);
+
+
+
+              return { ok: true };
+
+
+
+            }
+
+
+
+            prof.status = "idle";
+
+
+
+            return { ok: false, msg: prof.nombre + ": código " + response.status };
+
+
+
+          } catch (error) {
+
+
+
+            clearTimeout(timeoutId);
+
+
+
+            console.error("Error en la petición POST (" + prof.nombre + "):", error);
+
+
+
+            prof.status = "idle";
+
+
+
+            return {
+
+
+
+              ok: false,
+
+
+
+              msg: prof.nombre + (error.name === "AbortError"
+
+
+
+                ? ": el servidor no respondió en 2 minutos"
+
+
+
+                : ": error de red")
+
+
+
+            };
+
+
+
+          } finally {
+
+
+
+            refreshDirtyMarks();
+
+
+
+            renderSubmitState();
+
+
+
+          }
+
+
+
+        }
+
+
+
+
+
+
+
+        submitBtn.addEventListener("click", async function () {
+
+
+
+          // Todos los asesores con cambios pendientes
+
+
+
+          let toSend = pendingProfiles().filter((p) => p.status !== "sending");
+
+
+
+
+
+
+
+          // Sin pendientes: se reenvía el asesor seleccionado (comportamiento anterior)
+
+
+
+          if (toSend.length === 0) {
+
+
+
+            const sel = getSelectedProfile();
+
+
+
+            if (!sel) {
+
+
+
+              showModal("No hay un usuario seleccionado.");
+
+
+
+              return;
+
+
+
+            }
+
+
+
+            if (sel.status === "sending") return;
+
+
+
+            toSend = [sel];
+
+
+
+          }
+
+
+
+
+
+
+
+          // Restricción: nadie puede enviar más guardias de las sugeridas.
+
+          // Si alguien se pasa, no se envía ninguna petición y se avisa con un popup.
+
+          const excedidos = toSend.filter((p) => isOverLimit(p));
+
+
+
+          if (excedidos.length) {
+
+
+
+            const detalle = excedidos.map(
+
+              (p) =>
+
+                p.nombre + " posee más guardias de las que debería (colocadas: " +
+
+                countShifts(p) + ", recomendadas: " + Number(p.cantidad) + ")"
+
+            );
+
+
+
+            showModal(
+
+              "No se pueden enviar las guardias",
+
+              detalle,
+
+              "Modifica dichas guardias para poder enviar las guardias."
+
+            );
+
+
+
+            return;
+
+
+
+          }
+
+
+
+
+
+
+
+          const errors = [];
+
+
+
+          const withId = toSend.filter((p) => {
+
+
+
+            if (p.id) return true;
+
+
+
+            errors.push(p.nombre + ": no trae identificador en los datos (campos: " + Object.keys(p.raw || {}).join(", ") + ")");
+
+
+
+            return false;
+
+
+
+          });
+
+
+
+
+
+
+
+          // Una petición por asesor, todas en paralelo
+
+
+
+          const results = await Promise.all(withId.map(sendProfile));
+
+
+
+          results.forEach((r) => { if (!r.ok) errors.push(r.msg); });
+
+
+
+
+
+
+
+          if (errors.length) {
+
+
+
+            showModal("No se pudieron enviar las guardias de:", errors);
+
+
+
+          }
+
+
+
+        });
+
+
+
+
+
+
+
+        const calendarEl = document.getElementById("calendar");
+
+
+
+        const now = new Date();
+
+
+
+        const currentMonthIndex = now.getMonth();
+
+
+
+        const currentYear = now.getFullYear();
+
+
+
+
+
+
+
+
+
+
+
+        let calendar = null;
+
+
+
+        try {
+
+
+
+        calendar = new FullCalendar.Calendar(calendarEl, {
+
+
+
+          initialView: "dayGridMonth",
+
+
+
+          locale: "es",
+
+
+
+          headerToolbar: {
+
+
+
+            left: "title",
+
+
+
+            center: "",
+
+
+
+            right: "prev,next"
+
+
+
+          },
+
+
+
+          fixedWeekCount: false,
+
+
+
+          height: "auto",
+
+
+
+          datesSet: function (info) {
+
+
+
+            updateSelectedCount();
+
+
+
+
+
+
+
+            const currentDate = calendar.getDate();
+
+
+
+            const cMonth = currentDate.getMonth();
+
+
+
+            const cYear = currentDate.getFullYear();
+
+
+
+
+
+
+
+            const prevButton = calendarEl.querySelector(".fc-prev-button");
+
+
+
+            const nextButton = calendarEl.querySelector(".fc-next-button");
+
+
+
+
+
+
+
+            if (prevButton) {
+
+
+
+              if (cMonth === currentMonthIndex && cYear === currentYear) {
+
+
+
+                prevButton.style.display = "none";
+
+
+
+              } else {
+
+
+
+                prevButton.style.display = "inline-block";
+
+
+
+              }
+
+
+
+            }
+
+
+
+
+
+
+
+
+
+
+
+            let targetNextMonth = currentMonthIndex + 1;
+
+
+
+            let targetNextYear = currentYear;
+
+
+
+            if (targetNextMonth > 11) {
+
+
+
+              targetNextMonth = 0;
+
+
+
+              targetNextYear += 1;
+
+
+
+            }
+
+
+
+
+
+
+
+
+
+
+
+            if (nextButton) {
+
+
+
+              if (cMonth === targetNextMonth && cYear === targetNextYear) {
+
+
+
+                nextButton.style.display = "none";
+
+
+
+              } else {
+
+
+
+                nextButton.style.display = "inline-block";
+
+
+
+              }
+
+
+
+            }
+
+
+
+          },
+
+
+
+          dayCellWillUnmount: function (info) {
+
+
+
+            cellRegistry.delete(info.el);
+
+
+
+          },
+
+
+
+          dayCellDidMount: function (info) {
+
+
+
+            const frame = info.el.querySelector(".fc-daygrid-day-frame");
+
+
+
+            if (frame) {
+
+
+
+              const cellDate = info.date;
+
+
+
+
+
+
+
+              const cellMonth = cellDate.getMonth();
+
+
+
+              const cellYear = cellDate.getFullYear();
+
+
+
+              const dayNumInt = cellDate.getDate();
+
+
+
+              const dayOfWeek = cellDate.getDay();
+
+
+
+
+
+
+
+
+
+
+
+              const isCurrentMonth = (cellMonth === currentMonthIndex && cellYear === currentYear);
+
+
+
+
+
+
+
+              let targetNextMonth = currentMonthIndex + 1;
+
+
+
+              let targetNextYear = currentYear;
+
+
+
+              if (targetNextMonth > 11) {
+
+
+
+                targetNextMonth = 0;
+
+
+
+                targetNextYear += 1;
+
+
+
+              }
+
+
+
+              const isNextMonth = (cellMonth === targetNextMonth && cellYear === targetNextYear);
+
+
+
+
+
+
+
+
+
+
+
+              if (isNextMonth) {
+
+
+
+                if (dayNumInt > 5) {
+
+
+
+                  return;
+
+
+
+                }
+
+
+
+              } else if (!isCurrentMonth) {
+
+
+
+                return;
+
+
+
+              }
+
+
+
+
+
+
+
+
+
+
+
+              const container = document.createElement("div");
+
+
+
+              container.className = "split-day-container";
+
+
+
+
+
+
+
+              const dayNumber = dayNumInt.toString();
+
+
+
+
+
+
+
+              if (isNextMonth) {
+
+
+
+                info.el.setAttribute("data-next-day", dayNumber);
+
+
+
+              } else {
+
+
+
+                info.el.setAttribute("data-day", dayNumber);
+
+
+
+              }
+
+
+
+
+
+
+
+
+
+
+
+              const dayPart = document.createElement("div");
+
+
+
+              dayPart.className = "half-triangle day-shift";
+
+
+
+              dayPart.dataset.dayNum = dayNumber;
+
+
+
+
+
+
+
+
+
+
+
+              const nightPart = document.createElement("div");
+
+
+
+              nightPart.className = "half-triangle night-shift";
+
+
+
+              nightPart.dataset.dayNum = dayNumber;
+
+
+
+
+
+
+
+
+
+
+
+              const ctx = { dayNumber, isNextMonth, dayPart, nightPart, centerBtn: null };
+
+
+
+
+
+
+
+              // Alterna un día en el Set del usuario seleccionado y sincroniza el perfil
+
+
+
+              const toggleDay = (part, set) => {
+
+
+
+                if (!getSelectedProfile()) return;
+
+
+
+                if (set.has(dayNumber)) set.delete(dayNumber);
+
+
+
+                else set.add(dayNumber);
+
+
+
+                syncToProfile();
+
+
+
+                refreshAllCells();
+
+
+
+                updateSelectedCount();
+
+
+
+                renderSubmitStateRef();
+
+
+
+              };
+
+
+
+
+
+
+
+
+
+
+
+              dayPart.addEventListener("click", (e) => {
+
+
+
+                e.stopPropagation();
+
+
+
+                toggleDay(dayPart, isNextMonth ? activeNextDays : activeCurrentDays);
+
+
+
+              });
+
+
+
+
+
+
+
+
+
+
+
+              nightPart.addEventListener("click", (e) => {
+
+
+
+                e.stopPropagation();
+
+
+
+                toggleDay(nightPart, isNextMonth ? activeNextNights : activeCurrentNights);
+
+
+
+              });
+
+
+
+
+
+
+
+
+
+
+
+              container.appendChild(dayPart);
+
+
+
+              container.appendChild(nightPart);
+
+
+
+
+
+
+
+
+
+
+
+              // Botón central para Sábados (6) y Domingos (0)
+
+
+
+              if (dayOfWeek === 0 || dayOfWeek === 6) {
+
+
+
+                const centerBtn = document.createElement("button");
+
+
+
+                centerBtn.className = "weekend-center-btn";
+
+
+
+                centerBtn.dataset.dayNum = dayNumber;
+
+
+
+                ctx.centerBtn = centerBtn;
+
+
+
+
+
+
+
+                centerBtn.addEventListener("click", (e) => {
+
+
+
+                  e.stopPropagation();
+
+
+
+                  toggleDay(centerBtn, isNextMonth ? activeNextGitDays : activeCurrentGitDays);
+
+
+
+                });
+
+
+
+
+
+
+
+
+
+
+
+                container.appendChild(centerBtn);
+
+
+
+              }
+
+
+
+
+
+
+
+
+
+
+
+              frame.insertBefore(container, frame.firstChild);
+
+
+
+
+
+
+
+              cellRegistry.set(info.el, ctx);
+
+
+
+              refreshCell(ctx);
+
+
+
+            }
+
+
+
+          },
+
+
+
+        });
+
+
+
+
+
+
+
+
+
+
+
+        calendar.render();
+
+
+
+        } catch (err) {
+
+
+
+          // Si el calendario no carga (por ejemplo, sin acceso al CDN), el resto de la página sigue funcionando
+
+
+
+          console.error("No se pudo mostrar el calendario:", err);
+
+
+
+          calendarEl.textContent = "No se pudo cargar el calendario. Recarga la página.";
+
+
+
+        }
+
+
+
+        if (profiles.length > 0) selectUser(selectedIndex);
+
+
+
+        else updateSelectedCount();
+
+
+
+
+
+
+
+
+
+
+
+      });
+
+
+
+    </script>
+
+
+
+  </body>
+
+
+
+</html>

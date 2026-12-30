@@ -1,0 +1,1255 @@
+<!doctype html>
+
+<html lang="es">
+
+  <head>
+
+    <meta charset="UTF-8" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Mis guardias y BTL</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+    <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+
+
+    <style>
+
+      :root {
+
+        --ink: #35364c;
+
+        --ink-soft: #6a6c82;
+
+        --panel: #eceef2;
+
+        --line: #b6b6b6;
+
+        --line-soft: #d5d8df;
+
+        --paper: #ffffff;
+
+        --day: #f0d58a;        /* guardia matutina */
+
+        --weekend: #7b2d4a;    /* guardia intermedia (GIT) */
+
+        /* Colores chillones por BTL 1..5 */
+
+        --v0: #ff2e88; --v1: #00c8ff; --v2: #ffe100; --v3: #33e85a; --v4: #ff8a00;
+
+      }
+
+
+
+      * { box-sizing: border-box; }
+
+
+
+      body {
+
+        font-family: "Hanken Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+
+        background-color: var(--paper);
+
+        color: var(--ink);
+
+        margin: 0;
+
+        padding: 0;
+
+        display: flex;
+
+        align-items: stretch;
+
+        min-height: 100vh;
+
+      }
+
+      .main-container { width: 100%; display: flex; align-items: flex-start; min-height: 100vh; }
+
+
+
+      /* ---------- Panel izquierdo ---------- */
+
+      .sidebar-column {
+
+        flex: 0 0 340px;
+
+        position: sticky;
+
+        top: 0;
+
+        align-self: flex-start;
+
+        height: 100vh;
+
+        background: var(--panel);
+
+        border-right: 1px solid var(--line);
+
+      }
+
+      .sidebar-scroll { height: 100%; overflow-y: auto; padding: 32px 24px; display: flex; flex-direction: column; gap: 4px; }
+
+      .sidebar-scroll::-webkit-scrollbar { width: 6px; }
+
+      .sidebar-scroll::-webkit-scrollbar-thumb { background: var(--line); border-radius: 10px; }
+
+
+
+      .sidebar-title { font-size: 1.45rem; font-weight: 800; line-height: 1.15; letter-spacing: -0.03em; }
+
+      .user-name { font-size: 1.05rem; font-weight: 700; letter-spacing: -0.02em; margin-top: 2px; overflow-wrap: anywhere; }
+
+
+
+      .demo-note {
+
+        margin-top: 12px;
+
+        font-size: 0.78rem; font-weight: 600; line-height: 1.4; color: #b26a00;
+
+        border: 1px dashed #b26a00; border-radius: 6px; padding: 8px 10px;
+
+      }
+
+
+
+      .next-shift { margin-top: 20px; padding-bottom: 20px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 12px; }
+
+      .next-shift h1 { margin: 0; font-size: 1.3rem; line-height: 1.25; font-weight: 800; letter-spacing: -0.025em; }
+
+      .next-shift .next-btl { margin: 0; font-size: 0.92rem; font-weight: 600; line-height: 1.5; }
+
+      .next-shift .next-btl .pill { margin-left: 4px; }
+
+      .muted { color: var(--ink-soft); font-weight: 500; }
+
+
+
+      .block-title {
+
+        margin: 20px 0 8px;
+
+        font-size: 0.78rem;
+
+        font-weight: 600;
+
+        color: var(--ink-soft);
+
+      }
+
+      .block-title::first-letter { text-transform: uppercase; }
+
+      .counts { display: flex; flex-wrap: wrap; gap: 8px; }
+
+
+
+      .month-head {
+
+        display: flex;
+
+        justify-content: space-between;
+
+        align-items: baseline;
+
+        gap: 10px;
+
+        margin: 24px 0 4px;
+
+        border-top: 1px solid var(--line);
+
+        padding-top: 16px;
+
+      }
+
+      .month-head h2 { margin: 0; font-size: 1.1rem; font-weight: 700; letter-spacing: -0.015em; }
+
+      .month-head h2::first-letter { text-transform: uppercase; }
+
+      .month-head span { color: var(--ink-soft); font-size: 0.8rem; font-weight: 500; }
+
+
+
+      .shift-list { list-style: none; margin: 0; padding: 0; }
+
+      .shift {
+
+        display: grid;
+
+        grid-template-columns: 2.2rem 2.6rem 1fr auto;
+
+        align-items: center;
+
+        gap: 4px;
+
+        padding: 9px 0;
+
+        border-bottom: 1px solid var(--line-soft);
+
+      }
+
+      .shift:last-child { border-bottom: 0; }
+
+      .shift.past { opacity: 0.45; }
+
+      .shift-day { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.03em; }
+
+      .shift-wd { color: var(--ink-soft); font-size: 0.85rem; }
+
+      .shift-note { color: var(--ink-soft); font-size: 0.78rem; font-weight: 500; }
+
+      .empty-state { color: var(--ink-soft); font-size: 0.85rem; padding: 8px 0; }
+
+
+
+      /* ---------- Etiquetas ---------- */
+
+      .pill {
+
+        display: inline-flex;
+
+        align-items: center;
+
+        gap: 6px;
+
+        padding: 4px 10px;
+
+        border-radius: 999px;
+
+        font-size: 0.8rem;
+
+        font-weight: 700;
+
+        white-space: nowrap;
+
+      }
+
+      .pill svg { flex: none; }
+
+      .pill.morning { background: var(--day); color: var(--ink); }
+
+      .pill.evening { background: var(--ink); color: #fff; }
+
+      .pill.intermediate { background: var(--weekend); color: #fff; }
+
+      .pill.btl { background: #fff; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-soft); }
+
+      .dot { width: 10px; height: 10px; border-radius: 3px; flex: none; box-shadow: inset 0 0 0 1px rgba(53, 54, 76, 0.15); }
+
+      .dot.sw0 { background: var(--v0); } .dot.sw1 { background: var(--v1); } .dot.sw2 { background: var(--v2); }
+
+      .dot.sw3 { background: var(--v3); } .dot.sw4 { background: var(--v4); }
+
+
+
+      /* ---------- Panel derecho: calendario ---------- */
+
+      .calendar-column { flex: 1; min-width: 0; padding: 32px 36px; background: var(--paper); }
+
+      .calendar-scroll { overflow-x: auto; }
+
+      #calendar { background: var(--paper); width: 100%; min-width: 760px; }
+
+
+
+      .fc {
+
+        --fc-border-color: var(--line-soft);
+
+        --fc-button-bg-color: transparent;
+
+        --fc-button-border-color: transparent;
+
+        --fc-button-text-color: var(--ink);
+
+        --fc-button-hover-bg-color: rgba(53, 54, 76, 0.08);
+
+        --fc-button-hover-border-color: transparent;
+
+        --fc-button-active-bg-color: rgba(53, 54, 76, 0.14);
+
+        --fc-button-active-border-color: transparent;
+
+        --fc-today-bg-color: transparent;
+
+        font-size: 0.9rem;
+
+      }
+
+      .fc .fc-button-primary:focus { box-shadow: 0 0 0 2px var(--ink); }
+
+      .fc-toolbar-title { font-size: 1.5rem !important; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); text-transform: none; }
+
+      .fc-toolbar-title::first-letter { text-transform: uppercase; }
+
+      .fc-col-header-cell-cushion { font-weight: 600; color: var(--ink-soft); text-transform: capitalize; font-size: 0.82rem; padding-bottom: 12px !important; }
+
+
+
+      .fc-daygrid-day { height: 132px !important; }
+
+      .fc-daygrid-day-frame { position: relative; height: 100%; display: flex; flex-direction: column; }
+
+      .fc-daygrid-day-top { flex-direction: row !important; justify-content: flex-end; padding: 6px 8px; z-index: 3; pointer-events: none; }
+
+      .fc-daygrid-day-number { font-size: 0.85rem; font-weight: 600; color: var(--ink); background: rgba(255, 255, 255, 0.92); padding: 2px 6px; border-radius: 4px; }
+
+      .fc-day-today .fc-daygrid-day-number { background: var(--ink); color: #fff; }
+
+      .fc-day-other .fc-daygrid-day-number { opacity: 0.15; }
+
+      .fc-day-other.has-data .fc-daygrid-day-top { opacity: 1; }
+
+      .fc-day-other.has-data .fc-daygrid-day-number { opacity: 1; }
+
+
+
+      /* ---------- Celda: matutino arriba, vespertino abajo ---------- */
+
+      .split-day-container { position: absolute; inset: 0; z-index: 2; overflow: hidden; border-radius: 4px; }
+
+      .split-day-container::after {
+
+        content: "";
+
+        position: absolute;
+
+        inset: 0;
+
+        pointer-events: none;
+
+        z-index: 3;
+
+        background: linear-gradient(to top left, transparent calc(50% - 0.5px), var(--line) 50%, transparent calc(50% + 0.5px));
+
+      }
+
+
+
+      .half { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 4px; padding: 9px; }
+
+      .half.m { clip-path: polygon(0 0, 100% 0, 0 100%); align-items: flex-start; }
+
+      .half.v { clip-path: polygon(100% 0, 100% 100%, 0 100%); align-items: flex-end; justify-content: flex-end; }
+
+      .half svg { width: 18px; height: 18px; flex: none; }
+
+
+
+      .half.g-m { background-color: var(--day); color: var(--ink); }
+
+      .half.g-v { background-color: var(--ink); color: #fff; }
+
+      .half.s-0 { background-color: var(--v0); }
+
+      .half.s-1 { background-color: var(--v1); }
+
+      .half.s-2 { background-color: var(--v2); }
+
+      .half.s-3 { background-color: var(--v3); }
+
+      .half.s-4 { background-color: var(--v4); }
+
+      /* BTL encima de una guardia (mismo turno): el fondo es de la guardia */
+
+      .half.g-m.s-0, .half.g-m.s-1, .half.g-m.s-2, .half.g-m.s-3, .half.g-m.s-4 { background-color: var(--day); }
+
+      .half.g-v.s-0, .half.g-v.s-1, .half.g-v.s-2, .half.g-v.s-3, .half.g-v.s-4 { background-color: var(--ink); }
+
+
+
+      .btl-pill {
+
+        display: inline-flex;
+
+        align-items: center;
+
+        gap: 6px;
+
+        background: #fff;
+
+        color: var(--ink);
+
+        font-size: 0.74rem;
+
+        font-weight: 700;
+
+        padding: 4px 9px;
+
+        border-radius: 4px;
+
+        letter-spacing: 0.01em;
+
+        max-width: 100%;
+
+        overflow: hidden;
+
+        text-overflow: ellipsis;
+
+        white-space: nowrap;
+
+        box-shadow: 0 1px 3px rgba(53, 54, 76, 0.25);
+
+      }
+
+
+
+      .half.m .btl-pill { max-width: 62%; }
+
+
+
+      /* GIT: caja central */
+
+      .guardia-center {
+
+        position: absolute;
+
+        top: 50%; left: 50%;
+
+        transform: translate(-50%, -50%);
+
+        z-index: 4;
+
+        min-width: 56px; height: 56px;
+
+        background-color: var(--weekend);
+
+        border: 2px solid #ffffff;
+
+        border-radius: 12px;
+
+        box-shadow: 0 0 0 1px var(--line-soft), 0 3px 6px rgba(53, 54, 76, 0.15);
+
+        display: flex;
+
+        align-items: center;
+
+        justify-content: center;
+
+        padding: 4px;
+
+      }
+
+      .guardia-center span {
+
+        background: #fff;
+
+        color: var(--ink);
+
+        font-size: 0.65rem;
+
+        font-weight: 700;
+
+        padding: 2px 6px;
+
+        border-radius: 4px;
+
+        letter-spacing: 0.03em;
+
+      }
+
+
+
+      @media (max-width: 900px) {
+
+        .main-container { flex-direction: column; align-items: stretch; }
+
+        .sidebar-column { position: static; flex: 0 0 auto; height: auto; border-right: none; border-bottom: 1px solid var(--line); }
+
+        .sidebar-scroll { overflow: visible; padding: 24px 20px; }
+
+        .calendar-column { padding: 20px 12px; }
+
+      }
+
+      @media (max-width: 768px) {
+
+        .guardia-center { min-width: 44px; height: 44px; border-radius: 8px; }
+
+      }
+
+    </style>
+
+  </head>
+
+
+
+  <body>
+
+    <div class="main-container">
+
+      <!-- Panel izquierdo -->
+
+      <aside class="sidebar-column">
+
+        <div class="sidebar-scroll">
+
+          <div class="sidebar-title">Mi calendario</div>
+
+          <div id="userName" class="user-name"></div>
+
+
+
+          <div id="demoNote" class="demo-note" style="display: none">
+
+            Modo demostración: no se recibieron datos reales.
+
+          </div>
+
+
+
+          <section class="next-shift" id="nextShift"></section>
+
+
+
+          <div class="block-title" id="gTitle"></div>
+
+          <div class="counts" id="gCounts"></div>
+
+
+
+          <div class="block-title" id="bTitle"></div>
+
+          <div class="counts" id="bCounts"></div>
+
+
+
+          <div class="month-head"><h2 id="curTitle"></h2><span id="curCount"></span></div>
+
+          <ul class="shift-list" id="currentMonthList"></ul>
+
+
+
+          <div class="month-head"><h2 id="nxtTitle"></h2><span id="nxtHint"></span></div>
+
+          <ul class="shift-list" id="nextMonthList"></ul>
+
+        </div>
+
+      </aside>
+
+
+
+      <!-- Calendario (solo lectura) -->
+
+      <main class="calendar-column"><div class="calendar-scroll"><div id="calendar"></div></div></main>
+
+    </div>
+
+
+
+    <!-- Datos inyectados por la plataforma (text/plain: sin escapes ni comillas que rompan el código) -->
+
+    <script type="text/plain" id="raw-data">{{f9uh6.text.value}}</script>
+
+    <script type="text/plain" id="raw-btl-names">{{su7oo.user.nombtl}}</script>
+
+
+
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.js"></script>
+
+    <script>
+
+      document.addEventListener("DOMContentLoaded", function () {
+
+        /* ===================== CONFIGURACIÓN ===================== */
+
+        const CONFIG = {
+
+          // Mes al que pertenecen los días de BTL1..BTL5: "actual" | "siguiente"
+
+          BTL_MES: "actual",
+
+          // Campos opcionales de guardias de los primeros 5 días del mes siguiente
+
+          NEXT_KEYS: { m: ["SMGD", "GDM", "GMS"], v: ["SMGN", "GNM", "GVS"], i: ["GITS", "GITM", "SGIT"] }
+
+        };
+
+
+
+        /* ===================== DATOS ===================== */
+
+        const readRaw = (id) => (document.getElementById(id).textContent || "").trim();
+
+        const hasPlaceholder = (s) => s.indexOf("{" + "{") !== -1;
+
+
+
+        const rawData = readRaw("raw-data");
+
+        const rawNames = readRaw("raw-btl-names");
+
+        const UNRESOLVED = !rawData || hasPlaceholder(rawData);
+
+
+
+        const DEMO = {
+
+          nom: "Ana López",
+
+          GM: "3,8,12,16,17,22,28", GV: "10", GIT: "3,24,31", GITS: "1",
+
+          BTL1: "5,6", BTL1V: "", BTL2: "", BTL2V: "14", BTL3: "19,20", BTL3V: "",
+
+          BTL4: "29", BTL4V: "", BTL5: "", BTL5V: "30"
+
+        };
+
+        const DEMO_NAMES = "Norte,Centro,Sur,Occidente,Oriente";
+
+
+
+        // Lector tolerante: objeto, arreglo, comillas escapadas (&quot;), comas sobrantes
+
+        const parsePayload = (raw) => {
+
+          if (!raw) return [];
+
+          let text = raw.trim();
+
+          if (/^\s*"?\s*[\[{]\s*\\"/.test(text)) {
+
+            text = text.replace(/^\s*"\s*/, "").replace(/\s*"\s*$/, "").replace(/\\"/g, '"');
+
+          }
+
+          if (/&quot;|&#34;/.test(text)) {
+
+            text = text.replace(/&quot;|&#34;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&amp;/g, "&");
+
+          }
+
+          const tryParse = (t) => {
+
+            try {
+
+              let v = JSON.parse(t);
+
+              if (typeof v === "string") v = JSON.parse(v);
+
+              return Array.isArray(v) ? v : [v];
+
+            } catch (e) { return null; }
+
+          };
+
+          const attempts = (t) => tryParse(t) || tryParse("[" + t + "]") || tryParse("[" + t.replace(/\}\s*\{/g, "},{") + "]");
+
+          return attempts(text) || attempts(text.replace(/,\s*([}\]])/g, "$1")) || [];
+
+        };
+
+
+
+        const parseNames = (raw) => {
+
+          let text = String(raw || "").trim();
+
+          if (!text || hasPlaceholder(text)) return [];
+
+          if (/&quot;|&#34;/.test(text)) text = text.replace(/&quot;|&#34;/g, '"').replace(/&amp;/g, "&");
+
+          if (/^\s*\[/.test(text)) {
+
+            try { const arr = JSON.parse(text); if (Array.isArray(arr)) return arr.map((s) => String(s).trim()); } catch (e) { /* sigue */ }
+
+          }
+
+          return text.replace(/^[\[\s"']+|[\]\s"']+$/g, "").split(",").map((s) => s.trim().replace(/^["']|["']$/g, ""));
+
+        };
+
+
+
+        // Busca una clave sin importar mayúsculas ni espacios
+
+        const pick = (p, ...keys) => {
+
+          for (const k of keys) {
+
+            const real = Object.keys(p).find((x) => x.trim().toLowerCase() === k.toLowerCase());
+
+            if (real !== undefined && p[real] !== null && p[real] !== undefined) return p[real];
+
+          }
+
+          return undefined;
+
+        };
+
+
+
+        // Días únicos y válidos (1-31): "3, 8,,8" -> ["3","8"]
+
+        const splitDays = (v) =>
+
+          v === undefined || v === null
+
+            ? []
+
+            : Array.from(new Set(
+
+                String(v).split(",").map((d) => d.trim()).filter((d) => /^\d{1,2}$/.test(d))
+
+                  .map((d) => String(parseInt(d, 10))).filter((d) => +d >= 1 && +d <= 31)
+
+              ));
+
+        const cleanText = (v) => {
+
+          const s = String(v ?? "").trim();
+
+          return !s || hasPlaceholder(s) || /^(null|undefined)$/i.test(s) ? "" : s;
+
+        };
+
+
+
+        const payload = UNRESOLVED ? DEMO : parsePayload(rawData).find((o) => o && typeof o === "object") || null;
+
+
+
+        const BTL_NAMES = (() => {
+
+          const names = parseNames(UNRESOLVED ? DEMO_NAMES : rawNames);
+
+          return [0, 1, 2, 3, 4].map((i) => names[i] || "BTL " + (i + 1));
+
+        })();
+
+
+
+        const me = payload && {
+
+          nombre: cleanText(pick(payload, "nom", "nombre")),
+
+          g: {
+
+            // Mes actual
+
+            cur: {
+
+              m: new Set(splitDays(pick(payload, "GM", "GD"))),
+
+              v: new Set(splitDays(pick(payload, "GV", "GN"))),
+
+              i: new Set(splitDays(pick(payload, "GIT")))
+
+            },
+
+            // Primeros 5 días del mes siguiente (si el payload los trae)
+
+            next: {
+
+              m: new Set(splitDays(pick(payload, ...CONFIG.NEXT_KEYS.m))),
+
+              v: new Set(splitDays(pick(payload, ...CONFIG.NEXT_KEYS.v))),
+
+              i: new Set(splitDays(pick(payload, ...CONFIG.NEXT_KEYS.i)))
+
+            }
+
+          },
+
+          // BTL matutino (BTLn) y vespertino (BTLnV)
+
+          btl: [1, 2, 3, 4, 5].map((n) => ({
+
+            m: new Set(splitDays(pick(payload, "BTL" + n))),
+
+            v: new Set(splitDays(pick(payload, "BTL" + n + "V")))
+
+          }))
+
+        };
+
+
+
+        const $ = (id) => document.getElementById(id);
+
+        if (UNRESOLVED) $("demoNote").style.display = "";
+
+
+
+        /* ===================== FECHAS ===================== */
+
+        const now = new Date();
+
+        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+        const CUR = { y: now.getFullYear(), m: now.getMonth() };
+
+        const nd = new Date(CUR.y, CUR.m + 1, 1);
+
+        const NEXT = { y: nd.getFullYear(), m: nd.getMonth() };
+
+        const MONTHS = { cur: CUR, next: NEXT };
+
+        const BTL_KIND = CONFIG.BTL_MES === "siguiente" ? "next" : "cur";
+
+
+
+        const kindOf = (d) => {
+
+          if (d.getFullYear() === CUR.y && d.getMonth() === CUR.m) return "cur";
+
+          if (d.getFullYear() === NEXT.y && d.getMonth() === NEXT.m) return "next";
+
+          return null;
+
+        };
+
+        const monthName = (mo) => new Date(mo.y, mo.m, 1).toLocaleDateString("es-MX", { month: "long" });
+
+        const monthShort = (d) => new Intl.DateTimeFormat("es-MX", { month: "short" }).format(d).replace(".", "");
+
+        const daysIn = (mo) => new Date(mo.y, mo.m + 1, 0).getDate();
+
+        const longDate = (d) => d.toLocaleDateString("es-MX", { weekday: "long", day: "numeric", month: "long" });
+
+
+
+        const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+
+
+        // Del mes siguiente solo cuentan sus primeros 5 días (guardias)
+
+        const guardiasOn = (kind, day) =>
+
+          !me || (kind === "next" && day > 5) ? [] : ["m", "v", "i"].filter((k) => me.g[kind][k].has(String(day)));
+
+        // BTL de un turno ese día (puede haber más de uno si los datos lo traen)
+
+        const btlsOn = (kind, day, slot) => {
+
+          const out = [];
+
+          if (!me || kind !== BTL_KIND) return out;
+
+          me.btl.forEach((b, i) => { if (b[slot].has(String(day))) out.push(i); });
+
+          return out;
+
+        };
+
+        const inScope = (kind, day) => kind === "cur" || (kind === "next" && (day <= 5 || BTL_KIND === "next"));
+
+
+
+        /* ===================== ÍCONOS Y ETIQUETAS ===================== */
+
+        const ICONS = {
+
+          morning: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>',
+
+          evening: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>',
+
+          intermediate: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/></svg>'
+
+        };
+
+        const smallIcon = (k) => ICONS[k].replace("<svg ", '<svg width="14" height="14" ');
+
+        const LABELS = { morning: "Matutina", evening: "Vespertina", intermediate: "Intermedia" };
+
+        const CAT = { m: "morning", v: "evening", i: "intermediate" };
+
+        const SLOT_LABEL = { m: "Matutino", v: "Vespertino" };
+
+
+
+        const guardiaPill = (cat) => '<span class="pill ' + cat + '">' + smallIcon(cat) + LABELS[cat] + "</span>";
+
+        const btlPill = (i) => '<span class="pill btl"><i class="dot sw' + i + '"></i>' + esc(BTL_NAMES[i]) + "</span>";
+
+
+
+        /* ===================== TURNOS (para las listas) ===================== */
+
+        // { kind: "guardia"|"btl", day, date, cat, slot, btl, order }
+
+        const buildItems = (kind) => {
+
+          const out = [];
+
+          if (!me) return out;
+
+          const mo = MONTHS[kind];
+
+          for (let d = 1; d <= daysIn(mo); d++) {
+
+            const date = new Date(mo.y, mo.m, d);
+
+            guardiasOn(kind, d).forEach((k) =>
+
+              out.push({ kind: "guardia", day: d, date, cat: CAT[k], order: k === "m" ? 0 : k === "v" ? 2 : 4 })
+
+            );
+
+            ["m", "v"].forEach((slot) =>
+
+              btlsOn(kind, d, slot).forEach((i) =>
+
+                out.push({ kind: "btl", day: d, date, slot, btl: i, order: slot === "m" ? 1 : 3 })
+
+              )
+
+            );
+
+          }
+
+          return out.sort((a, b) => a.day - b.day || a.order - b.order);
+
+        };
+
+
+
+        const curItems = buildItems("cur");
+
+        const nextItems = buildItems("next");
+
+        const allItems = curItems.concat(nextItems);
+
+
+
+        /* ===================== PANEL LATERAL ===================== */
+
+        const plural = (n, one, many) => n + " " + (n === 1 ? one : many);
+
+
+
+        $("userName").textContent = me ? me.nombre : "";
+
+        if (!me || !me.nombre) $("userName").style.display = "none";
+
+
+
+        const renderList = (el, items, emptyText) => {
+
+          if (!items.length) {
+
+            el.innerHTML = '<li class="empty-state">' + emptyText + "</li>";
+
+            return;
+
+          }
+
+          el.innerHTML = items.map((s) => {
+
+            const wd = s.date.toLocaleDateString("es-MX", { weekday: "short" }).replace(".", "");
+
+            const past = s.date < today ? " past" : "";
+
+            const note = s.kind === "btl" ? '<span class="shift-note">' + SLOT_LABEL[s.slot] + "</span>" : "<span></span>";
+
+            const pill = s.kind === "btl" ? btlPill(s.btl) : guardiaPill(s.cat);
+
+            return '<li class="shift' + past + '"><span class="shift-day">' + s.day + '</span><span class="shift-wd">' +
+
+              esc(wd) + "</span>" + note + pill + "</li>";
+
+          }).join("");
+
+        };
+
+
+
+        // Próxima guardia y próximo BTL
+
+        const upcoming = (kind) => allItems.find((s) => s.kind === kind && s.date >= today);
+
+        const when = (s) => (s.date.getTime() === today.getTime() ? ["es", "hoy"] : ["será", "el " + longDate(s.date)]);
+
+
+
+        const nextEl = $("nextShift");
+
+        const ug = upcoming("guardia");
+
+        const ub = upcoming("btl");
+
+        let html = "";
+
+        if (ug) {
+
+          const [verb, text] = when(ug);
+
+          html += "<h1>Tu próxima guardia " + verb + " " + esc(text) + ".</h1>" + guardiaPill(ug.cat);
+
+        } else {
+
+          html += "<h1>No tienes guardias próximas programadas.</h1>";
+
+        }
+
+        if (ub) {
+
+          const [verb, text] = when(ub);
+
+          html += '<p class="next-btl">Tu próximo BTL ' + verb + " " + esc(text) + " (" + SLOT_LABEL[ub.slot].toLowerCase() + ")." + btlPill(ub.btl) + "</p>";
+
+        } else {
+
+          html += '<p class="next-btl muted">Aún no tienes BTL próximos asignados.</p>';
+
+        }
+
+        nextEl.innerHTML = html;
+
+
+
+        // Resumen del mes
+
+        const mesTxt = monthName(CUR);
+
+        $("gTitle").textContent = "Guardias de " + mesTxt;
+
+        const gCount = (cat) => curItems.filter((s) => s.kind === "guardia" && s.cat === cat).length;
+
+        $("gCounts").innerHTML = ["morning", "evening", "intermediate"].map((c) => {
+
+          const n = gCount(c);
+
+          const label = c === "morning" ? (n === 1 ? "matutina" : "matutinas")
+
+            : c === "evening" ? (n === 1 ? "vespertina" : "vespertinas")
+
+            : (n === 1 ? "intermedia" : "intermedias");
+
+          return '<span class="pill ' + c + '">' + smallIcon(c) + n + " " + label + "</span>";
+
+        }).join("");
+
+
+
+        const btlMonthItems = BTL_KIND === "cur" ? curItems : nextItems;
+
+        $("bTitle").textContent = "BTL de " + monthName(MONTHS[BTL_KIND]);
+
+        const btlCounts = BTL_NAMES.map((n, i) => btlMonthItems.filter((s) => s.kind === "btl" && s.btl === i).length);
+
+        $("bCounts").innerHTML = btlCounts.some((n) => n > 0)
+
+          ? btlCounts.map((n, i) => (n > 0 ? '<span class="pill btl"><i class="dot sw' + i + '"></i>' + esc(BTL_NAMES[i]) + " · " + n + "</span>" : "")).join("")
+
+          : '<span class="empty-state">Sin BTL asignados.</span>';
+
+
+
+        // Listas por mes
+
+        $("curTitle").textContent = monthName(CUR);
+
+        $("curCount").textContent = plural(curItems.length, "turno", "turnos");
+
+        $("nxtTitle").textContent = monthName(NEXT);
+
+        $("nxtHint").textContent = BTL_KIND === "next" ? "BTL y primeros 5 días" : "primeros 5 días";
+
+        renderList($("currentMonthList"), curItems, "No tienes guardias ni BTL este mes.");
+
+        renderList($("nextMonthList"), nextItems, "No tienes guardias en esos días.");
+
+
+
+        /* ===================== CALENDARIO ===================== */
+
+        const calendarEl = $("calendar");
+
+        let calendar = null;
+
+
+
+        // Un turno (mitad de la celda): guardia + BTL si los hay
+
+        const buildHalf = (slot, gs, btls) => {
+
+          const half = document.createElement("div");
+
+          half.className = "half " + slot;
+
+          const hasG = gs.indexOf(slot) !== -1;
+
+
+
+          if (hasG) {
+
+            half.classList.add("g-" + slot);
+
+            half.title = "Guardia " + LABELS[CAT[slot]].toLowerCase();
+
+          }
+
+          if (btls.length) {
+
+            half.classList.add("s-" + btls[0]);
+
+            half.title = (hasG ? half.title + " · " : "") + SLOT_LABEL[slot] + ": " + btls.map((i) => BTL_NAMES[i]).join(", ");
+
+          }
+
+
+
+          const icon = document.createElement("span");
+
+          icon.innerHTML = hasG ? ICONS[CAT[slot]] : "";
+
+          const pills = btls.map((i) => {
+
+            const pill = document.createElement("span");
+
+            pill.className = "btl-pill";
+
+            pill.innerHTML = hasG ? '<i class="dot sw' + i + '"></i>' + esc(BTL_NAMES[i]) : esc(BTL_NAMES[i]);
+
+            return pill;
+
+          });
+
+          // Matutino: ícono arriba; vespertino: ícono abajo (junto a la esquina)
+
+          const nodes = slot === "m" ? [icon].concat(pills) : pills.concat([icon]);
+
+          nodes.forEach((n) => { if (n.innerHTML !== "" || n.className) half.appendChild(n); });
+
+          return half;
+
+        };
+
+
+
+        try {
+
+          calendar = new FullCalendar.Calendar(calendarEl, {
+
+            initialView: "dayGridMonth",
+
+            locale: "es",
+
+            firstDay: 0,
+
+            headerToolbar: { left: "title", center: "", right: "prev,next" },
+
+            fixedWeekCount: false,
+
+            height: "auto",
+
+
+
+            datesSet: function () {
+
+              const d = calendar.getDate();
+
+              const prevButton = calendarEl.querySelector(".fc-prev-button");
+
+              const nextButton = calendarEl.querySelector(".fc-next-button");
+
+              // Solo se navega entre el mes actual y el siguiente
+
+              if (prevButton) prevButton.style.display = d.getMonth() === CUR.m && d.getFullYear() === CUR.y ? "none" : "inline-block";
+
+              if (nextButton) nextButton.style.display = d.getMonth() === NEXT.m && d.getFullYear() === NEXT.y ? "none" : "inline-block";
+
+            },
+
+
+
+            // Días del otro mes que sí traen datos: se muestran con su mes ("1 ene")
+
+            dayCellClassNames: (arg) => {
+
+              const k = kindOf(arg.date);
+
+              return arg.isOther && k && inScope(k, arg.date.getDate()) ? ["has-data"] : [];
+
+            },
+
+            dayCellContent: (arg) => {
+
+              const k = kindOf(arg.date);
+
+              return {
+
+                html: arg.isOther && k && inScope(k, arg.date.getDate())
+
+                  ? arg.date.getDate() + " " + monthShort(arg.date)
+
+                  : String(arg.date.getDate())
+
+              };
+
+            },
+
+
+
+            dayCellDidMount: function (info) {
+
+              const frame = info.el.querySelector(".fc-daygrid-day-frame");
+
+              if (!frame || !me) return;
+
+              const kind = kindOf(info.date);
+
+              const day = info.date.getDate();
+
+              if (!kind || !inScope(kind, day)) return;
+
+
+
+              const gs = guardiasOn(kind, day);
+
+              const container = document.createElement("div");
+
+              container.className = "split-day-container";
+
+              container.appendChild(buildHalf("m", gs, btlsOn(kind, day, "m")));
+
+              container.appendChild(buildHalf("v", gs, btlsOn(kind, day, "v")));
+
+
+
+              if (gs.indexOf("i") !== -1) {
+
+                const center = document.createElement("div");
+
+                center.className = "guardia-center";
+
+                center.title = "Guardia intermedia (GIT)";
+
+                center.innerHTML = "<span>GIT</span>";
+
+                container.appendChild(center);
+
+              }
+
+              frame.insertBefore(container, frame.firstChild);
+
+            }
+
+          });
+
+          calendar.render();
+
+        } catch (err) {
+
+          console.error("No se pudo mostrar el calendario:", err);
+
+          calendarEl.textContent = "No se pudo cargar el calendario. Recarga la página.";
+
+        }
+
+      });
+
+    </script>
+
+  </body>
+
+</html>
