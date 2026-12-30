@@ -206,7 +206,7 @@
         border-radius: 4px;
         letter-spacing: 0.03em;
       }
-      /* ---------- Sedes: GVM (etiqueta rellena) y USE (etiqueta contorno) ---------- */
+      /* ---------- Sedes: GWM (etiqueta rellena) y USE (etiqueta contorno) ---------- */
       .site-tag { display: inline-flex; align-items: center; justify-content: center; padding: 1px 5px; border-radius: 4px; font-size: 0.66rem; font-weight: 800; line-height: 1.35; letter-spacing: 0.03em; border: 1.5px solid currentColor; white-space: nowrap; }
       .site-tag.vr { background: #fff; color: var(--ink); border-color: #fff; box-shadow: 0 0 0 1px rgba(53, 54, 76, 0.25); }
       .site-tag.zr { background: transparent; }
@@ -246,7 +246,7 @@
           </div>
           <div class="site-filter" id="siteFilter" role="group" aria-label="Filtrar por sede">
             <button type="button" data-site="all" aria-pressed="true">Todas</button>
-            <button type="button" data-site="vr" aria-pressed="false">GVM</button>
+            <button type="button" data-site="vr" aria-pressed="false">GWM</button>
             <button type="button" data-site="zr" aria-pressed="false">USE</button>
           </div>
           <section class="next-shift" id="nextShift"></section>
@@ -335,8 +335,8 @@
                   .map((d) => String(parseInt(d, 10))).filter((d) => +d >= 1 && +d <= 31)
               ));
         // Cada campo de guardia viene como "ViaRapida_ZonaRio": "3,8_12" -> VR: 3 y 8, ZR: 12
-        // Si no trae guion bajo, todo cuenta como Vía Rápida. Aquí Vía Rápida se muestra como GVM y Zona Río como USE
-        const SITES = { vr: { name: "GVM", code: "GVM" }, zr: { name: "USE", code: "USE" } };
+        // Si no trae guion bajo, todo cuenta como Vía Rápida. Aquí Vía Rápida se muestra como GWM y Zona Río como USE
+        const SITES = { vr: { name: "GWM", code: "GWM" }, zr: { name: "USE", code: "USE" } };
         const SITE_KEYS = ["vr", "zr"];
         const splitSites = (v) => {
           const parts = String(v ?? "").split("_");
