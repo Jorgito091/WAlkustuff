@@ -1,0 +1,1487 @@
+<!doctype html>
+
+<html lang="es">
+
+  <head>
+
+    <meta charset="UTF-8" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Calendario general de guardias y BTL</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+    <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+
+
+    <style>
+
+      :root {
+
+        --ink: #35364c;
+
+        --ink-soft: #6a6c82;
+
+        --panel: #eceef2;
+
+        --line: #b6b6b6;
+
+        --line-soft: #d5d8df;
+
+        --paper: #ffffff;
+
+        --day: #f0d58a;        /* guardia matutina */
+
+        --weekend: #7b2d4a;    /* guardia intermedia (GIT) */
+
+        /* Colores chillones por BTL 1..5 */
+
+        --v0: #ff2e88; --v1: #00c8ff; --v2: #ffe100; --v3: #33e85a; --v4: #ff8a00;
+
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+
+        font-family: "Hanken Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+
+        background-color: var(--paper);
+
+        color: var(--ink);
+
+        margin: 0;
+
+        padding: 0;
+
+        display: flex;
+
+        align-items: stretch;
+
+        min-height: 100vh;
+
+      }
+
+      .main-container { width: 100%; display: flex; align-items: flex-start; min-height: 100vh; }
+
+      /* ---------- Panel izquierdo ---------- */
+
+      .sidebar-column {
+
+        flex: 0 0 340px;
+
+        position: sticky;
+
+        top: 0;
+
+        align-self: flex-start;
+
+        height: 100vh;
+
+        background: var(--panel);
+
+        border-right: 1px solid var(--line);
+
+      }
+
+      .sidebar-scroll { height: 100%; overflow-y: auto; padding: 32px 24px; display: flex; flex-direction: column; gap: 4px; }
+
+      .sidebar-scroll::-webkit-scrollbar { width: 6px; }
+
+      .sidebar-scroll::-webkit-scrollbar-thumb { background: var(--line); border-radius: 10px; }
+
+      .sidebar-title { font-size: 1.45rem; font-weight: 800; line-height: 1.15; letter-spacing: -0.03em; }
+
+      .user-name { font-size: 1.05rem; font-weight: 700; letter-spacing: -0.02em; margin-top: 2px; overflow-wrap: anywhere; }
+
+      .demo-note {
+
+        margin-top: 12px;
+
+        font-size: 0.78rem; font-weight: 600; line-height: 1.4; color: #b26a00;
+
+        border: 1px dashed #b26a00; border-radius: 6px; padding: 8px 10px;
+
+      }
+
+      .muted { color: var(--ink-soft); font-weight: 500; }
+
+      .block-title {
+
+        margin: 20px 0 8px;
+
+        font-size: 0.78rem;
+
+        font-weight: 600;
+
+        color: var(--ink-soft);
+
+      }
+
+      .block-title::first-letter { text-transform: uppercase; }
+
+      .counts { display: flex; flex-wrap: wrap; gap: 8px; }
+
+      .month-head {
+
+        display: flex;
+
+        justify-content: space-between;
+
+        align-items: baseline;
+
+        gap: 10px;
+
+        margin: 24px 0 4px;
+
+        border-top: 1px solid var(--line);
+
+        padding-top: 16px;
+
+      }
+
+      .month-head h2 { margin: 0; font-size: 1.1rem; font-weight: 700; letter-spacing: -0.015em; }
+
+      .month-head h2::first-letter { text-transform: uppercase; }
+
+      .month-head span { color: var(--ink-soft); font-size: 0.8rem; font-weight: 500; }
+
+      .empty-state { color: var(--ink-soft); font-size: 0.85rem; padding: 8px 0; }
+
+      /* ---------- Etiquetas ---------- */
+
+      .pill {
+
+        display: inline-flex;
+
+        align-items: center;
+
+        gap: 6px;
+
+        padding: 4px 10px;
+
+        border-radius: 999px;
+
+        font-size: 0.8rem;
+
+        font-weight: 700;
+
+        white-space: nowrap;
+
+      }
+
+      .pill svg { flex: none; }
+
+      .pill.morning { background: var(--day); color: var(--ink); }
+
+      .pill.evening { background: var(--ink); color: #fff; }
+
+      .pill.intermediate { background: var(--weekend); color: #fff; }
+
+      .pill.btl { background: #fff; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-soft); }
+
+      .dot { width: 10px; height: 10px; border-radius: 3px; flex: none; box-shadow: inset 0 0 0 1px rgba(53, 54, 76, 0.15); }
+
+      .dot.sw0 { background: var(--v0); } .dot.sw1 { background: var(--v1); } .dot.sw2 { background: var(--v2); }
+
+      .dot.sw3 { background: var(--v3); } .dot.sw4 { background: var(--v4); }
+
+      /* ---------- Panel derecho: calendario ---------- */
+
+      .calendar-column { flex: 1; min-width: 0; padding: 32px 36px; background: var(--paper); }
+
+      .calendar-scroll { overflow-x: auto; }
+
+      #calendar { background: var(--paper); width: 100%; min-width: 760px; }
+
+      .fc {
+
+        --fc-border-color: var(--line-soft);
+
+        --fc-button-bg-color: transparent;
+
+        --fc-button-border-color: transparent;
+
+        --fc-button-text-color: var(--ink);
+
+        --fc-button-hover-bg-color: rgba(53, 54, 76, 0.08);
+
+        --fc-button-hover-border-color: transparent;
+
+        --fc-button-active-bg-color: rgba(53, 54, 76, 0.14);
+
+        --fc-button-active-border-color: transparent;
+
+        --fc-today-bg-color: transparent;
+
+        font-size: 0.9rem;
+
+      }
+
+      .fc .fc-button-primary:focus { box-shadow: 0 0 0 2px var(--ink); }
+
+      .fc-toolbar-title { font-size: 1.5rem !important; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); text-transform: none; }
+
+      .fc-toolbar-title::first-letter { text-transform: uppercase; }
+
+      .fc-col-header-cell-cushion { font-weight: 600; color: var(--ink-soft); text-transform: capitalize; font-size: 0.82rem; padding-bottom: 12px !important; }
+
+      .fc-daygrid-day { height: 168px !important; }
+
+      .fc-daygrid-day-frame { position: relative; height: 100%; display: flex; flex-direction: column; }
+
+      .fc-daygrid-day-top { flex-direction: row !important; justify-content: flex-end; padding: 6px 8px; z-index: 3; pointer-events: none; }
+
+      .fc-daygrid-day-number { font-size: 0.85rem; font-weight: 600; color: var(--ink); background: rgba(255, 255, 255, 0.92); padding: 2px 6px; border-radius: 4px; }
+
+      .fc-day-today .fc-daygrid-day-number { background: var(--ink); color: #fff; }
+
+      .fc-day-other .fc-daygrid-day-number { opacity: 0.15; }
+
+      .fc-day-other.has-data .fc-daygrid-day-top { opacity: 1; }
+
+      .fc-day-other.has-data .fc-daygrid-day-number { opacity: 1; }
+
+      /* ---------- Celda: matutino arriba, vespertino abajo ---------- */
+
+      .split-day-container { position: absolute; inset: 0; z-index: 2; overflow: hidden; border-radius: 4px; }
+
+      .split-day-container::after {
+
+        content: "";
+
+        position: absolute;
+
+        inset: 0;
+
+        pointer-events: none;
+
+        z-index: 3;
+
+        background: linear-gradient(to top left, transparent calc(50% - 0.5px), var(--line) 50%, transparent calc(50% + 0.5px));
+
+      }
+
+      .half.g-m { background-color: var(--day); color: var(--ink); }
+
+      .half.g-v { background-color: var(--ink); color: #fff; }
+
+      /* GIT: caja central */
+
+      .guardia-center {
+
+        position: absolute;
+
+        top: 50%; left: 50%;
+
+        transform: translate(-50%, -50%);
+
+        z-index: 4;
+
+        min-width: 56px; height: 56px;
+
+        background-color: var(--weekend);
+
+        border: 2px solid #ffffff;
+
+        border-radius: 12px;
+
+        box-shadow: 0 0 0 1px var(--line-soft), 0 3px 6px rgba(53, 54, 76, 0.15);
+
+        display: flex;
+
+        align-items: center;
+
+        justify-content: center;
+
+        padding: 4px;
+
+      }
+
+      .guardia-center span {
+
+        background: #fff;
+
+        color: var(--ink);
+
+        font-size: 0.65rem;
+
+        font-weight: 700;
+
+        padding: 2px 6px;
+
+        border-radius: 4px;
+
+        letter-spacing: 0.03em;
+
+      }
+
+
+
+      /* ---------- Medias celdas ---------- */
+
+      .half { position: absolute; inset: 0; }
+
+      .half.m { clip-path: polygon(0 0, 100% 0, 0 100%); }
+
+      .half.v { clip-path: polygon(100% 0, 100% 100%, 0 100%); }
+
+
+
+      /* ---------- Iniciales de cada asesor ---------- */
+
+      .chip {
+
+        display: inline-flex; align-items: center; justify-content: center; flex: none;
+
+        height: 18px; min-width: 26px; padding: 0 4px; border-radius: 4px; border: 1.5px solid currentColor;
+
+        font-size: 0.66rem; font-weight: 800; line-height: 1; letter-spacing: 0.02em; white-space: nowrap;
+
+      }
+
+      .chip.vr { background: #fff; color: var(--ink); border-color: #fff; box-shadow: 0 0 0 1px rgba(53, 54, 76, 0.25); }
+
+      .chip.zr { background: transparent; }
+
+      .chip.b0, .chip.b1, .chip.b2, .chip.b3, .chip.b4 { color: #1d1e2c; border-color: transparent; }
+
+      .chip.b0 { background: var(--v0); } .chip.b1 { background: var(--v1); } .chip.b2 { background: var(--v2); }
+
+      .chip.b3 { background: var(--v3); } .chip.b4 { background: var(--v4); }
+
+      .chip.more { border-color: transparent; background: transparent; }
+
+
+
+      .chips-layer { position: absolute; inset: 0; z-index: 4; }
+
+      .chips-layer > * { position: absolute; }
+
+      .chips-layer .on-m { color: var(--ink); }
+
+      .chips-layer .on-v { color: #fff; }
+
+      .chips-layer .on-blank { color: var(--ink); }
+
+      .chips-layer .chip.vr { color: var(--ink); }
+
+      .chips-layer .chip[class*=" b"] { color: #1d1e2c; }
+
+      .chips-layer .ico { width: 18px; height: 18px; }
+
+      .chips-layer .ico svg { display: block; width: 18px; height: 18px; }
+
+
+
+      .guardia-center { width: max-content; min-width: 48px; height: auto; flex-direction: column; gap: 3px; padding: 4px 5px 5px; color: #fff; z-index: 5; }
+
+      .guardia-center span.git { background: none; color: #fff; padding: 0; font-size: 0.62rem; line-height: 1.1; }
+
+      .guardia-center span.who { display: grid; grid-auto-flow: row; gap: 3px; background: none; padding: 0; }
+
+      .guardia-center .who.two { grid-template-columns: auto auto; }
+
+      .guardia-center span.chip { font-size: 0.66rem; padding: 0 4px; letter-spacing: 0.02em; }
+
+      .guardia-center span.chip.zr, .guardia-center span.chip.more { background: transparent; color: #fff; }
+
+      .guardia-center .chip.vr { box-shadow: none; }
+
+
+
+      /* ---------- Día seleccionable ---------- */
+
+      .fc-daygrid-day.pickable { cursor: pointer; }
+
+      .fc-daygrid-day.pickable:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; }
+
+      .split-day-container.selected { box-shadow: inset 0 0 0 3px var(--ink); }
+
+      .split-day-container.selected::before { content: ""; position: absolute; inset: 0; z-index: 6; border: 3px solid var(--ink); border-radius: 4px; pointer-events: none; }
+
+
+
+      /* ---------- Filtro de sede ---------- */
+
+      .site-filter { display: flex; gap: 4px; margin-top: 16px; padding: 4px; background: #fff; border: 1px solid var(--line-soft); border-radius: 10px; }
+
+      .site-filter button { flex: 1; font: inherit; font-size: 0.8rem; font-weight: 700; color: var(--ink); background: transparent; border: 0; border-radius: 7px; padding: 7px 4px; cursor: pointer; }
+
+      .site-filter button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+
+      .site-filter button:focus-visible, .person:focus-visible, .clear:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+
+
+      /* ---------- Detalle del día ---------- */
+
+      .day-detail { margin-top: 20px; padding-bottom: 20px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 14px; }
+
+      .day-detail h1 { margin: 0; font-size: 1.3rem; line-height: 1.25; font-weight: 800; letter-spacing: -0.025em; }
+
+      .turn { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+
+      .turn-people { list-style: none; margin: 0; padding: 0; width: 100%; }
+
+      .turn-people li { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; padding: 4px 0; font-size: 0.88rem; font-weight: 600; overflow-wrap: anywhere; }
+
+      .turn-people .where { color: var(--ink-soft); font-size: 0.78rem; font-weight: 500; }
+
+
+
+      .site-group { width: 100%; display: flex; flex-direction: column; gap: 6px; }
+
+      .site-group + .site-group { margin-top: 6px; }
+
+      .site-name { display: flex; align-items: center; gap: 6px; font-size: 0.85rem; font-weight: 700; }
+
+
+
+      /* ---------- Lista de asesores ---------- */
+
+      .people { list-style: none; margin: 0; padding: 0; }
+
+      .people li { border-bottom: 1px solid var(--line-soft); }
+
+      .people li:last-child { border-bottom: 0; }
+
+      .person { width: 100%; display: grid; grid-template-columns: 38px 1fr; align-items: center; gap: 2px 8px; padding: 9px 8px; border: 0; border-radius: 8px; background: transparent; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+
+      .person:hover { background: rgba(53, 54, 76, 0.08); }
+
+      .person[aria-pressed="true"] { background: var(--ink); color: #fff; }
+
+      .person .chip { grid-row: 1 / 3; justify-self: start; }
+
+      .person .nm { font-size: 0.92rem; font-weight: 700; overflow-wrap: anywhere; }
+
+      .person .nums { display: flex; flex-wrap: wrap; gap: 2px 10px; font-size: 0.78rem; font-weight: 600; color: var(--ink-soft); }
+
+      .person[aria-pressed="true"] .nums { color: rgba(255, 255, 255, 0.8); }
+
+      .person .nums span { display: inline-flex; align-items: center; gap: 4px; }
+
+      .clear { font: inherit; font-size: 0.8rem; font-weight: 700; color: var(--ink); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
+
+
+
+      @media (max-width: 900px) {
+
+        .main-container { flex-direction: column; align-items: stretch; }
+
+        .sidebar-column { position: static; flex: 0 0 auto; height: auto; border-right: none; border-bottom: 1px solid var(--line); }
+
+        .sidebar-scroll { overflow: visible; padding: 24px 20px; }
+
+        .calendar-column { padding: 20px 12px; }
+
+      }
+
+    </style>
+
+  </head>
+
+
+
+  <body>
+
+    <div class="main-container">
+
+      <aside class="sidebar-column">
+
+        <div class="sidebar-scroll">
+
+          <div class="sidebar-title">Calendario general</div>
+
+          <div id="peopleCount" class="user-name"></div>
+
+          <div id="note" class="demo-note" style="display: none"></div>
+
+
+
+          <div class="site-filter" id="siteFilter" role="group" aria-label="Filtrar guardias por sede">
+
+            <button type="button" data-site="all" aria-pressed="true">Todas</button>
+
+            <button type="button" data-site="zr" aria-pressed="false">USE</button>
+
+            <button type="button" data-site="vr" aria-pressed="false">GVM</button>
+
+          </div>
+
+
+
+          <section class="day-detail" id="dayDetail" aria-live="polite"></section>
+
+
+
+          <div class="block-title" id="gTitle"></div>
+
+          <div class="counts" id="gCounts"></div>
+
+
+
+          <div class="block-title" id="bTitle"></div>
+
+          <div class="counts" id="bCounts"></div>
+
+
+
+          <div class="month-head"><h2>Asesores</h2><button type="button" class="clear" id="clearPerson" hidden>Ver todos</button></div>
+
+          <ul class="people" id="people"></ul>
+
+        </div>
+
+      </aside>
+
+
+
+      <!-- Calendario (solo lectura) -->
+
+      <main class="calendar-column"><div class="calendar-scroll"><div id="calendar"></div></div></main>
+
+    </div>
+
+
+
+    <!-- Datos inyectados por la plataforma: todos los asesores, como arreglo [{...},{...}] u objetos seguidos {...}{...} -->
+
+    <script type="text/plain" id="raw-data">{{f9uh6.text.value}}</script>
+
+    <script type="text/plain" id="raw-btl-names">{{su7oo.user.nombtl}}</script>
+
+
+
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.js"></script>
+
+    <script>
+
+      document.addEventListener("DOMContentLoaded", function () {
+
+        /* ===================== CONFIGURACIÓN ===================== */
+
+        const CONFIG = {
+
+          // Orden de las sedes alrededor del guion bajo en GM, GV y GIT: "antes_después"
+
+          // zr = USE (campos de Zona Río), vr = GVM (campos de Vía Rápida)
+
+          ORDEN_SEDES: ["zr", "vr"],
+
+          // Mes al que pertenecen los días de BTL1..BTL5: "actual" | "siguiente"
+
+          BTL_MES: "actual",
+
+          // Campos opcionales de guardias de los primeros 5 días del mes siguiente
+
+          NEXT_KEYS: { m: ["SMGD", "GDM", "GMS"], v: ["SMGN", "GNM", "GVS"], i: ["GITS", "GITM", "SGIT"] }
+
+        };
+
+
+
+        /* ===================== DATOS ===================== */
+
+        const readRaw = (id) => (document.getElementById(id).textContent || "").trim();
+
+        const hasPlaceholder = (s) => s.indexOf("{" + "{") !== -1;
+
+        const rawData = readRaw("raw-data");
+
+        const rawNames = readRaw("raw-btl-names");
+
+        const UNRESOLVED = !rawData || hasPlaceholder(rawData);
+
+
+
+        // Ejemplo para ver la pantalla sin datos reales
+
+        const DEMO = [
+
+          { nom: "Ana López", GM: "3,8,24_16,28", GV: "10_21", GIT: "5_19", BTL1: "12", BTL2V: "14" },
+
+          { nom: "Bruno Salas", GM: "1,9,17_24", GV: "3_15,29", GIT: "12_26", BTL1: "5,6", BTL3V: "22" },
+
+          { nom: "Carla Méndez", GM: "2,10_18,24", GV: "8,24_30", GIT: "_5,20", BTL2: "15" },
+
+          { nom: "Diego Ríos", GM: "4_11,22,24", GV: "1,16_7", GIT: "6_27", BTL3: "19,20" },
+
+          { nom: "Elena Cruz", GM: "7,15,24_2", GV: "11,24_18", GIT: "13_", BTL4: "29", BTL1V: "24" },
+
+          { nom: "Fabián Ortiz", GM: "14,21_9,30", GV: "2_23", GIT: "5,20_12", BTL5V: "30" },
+
+          { nom: "Gabriela Nava", GM: "16,23_3,29", GV: "17_9,24", GIT: "26_6", BTL4: "12", BTL2: "24" },
+
+          { nom: "Hugo Lara", GM: "11,25_1,14", GV: "22_4", GIT: "19_13", BTL5: "26,27" },
+
+          { nom: "Irene Vega", GM: "18,28_8,31", GV: "14,31_25", GIT: "27_5", BTL3: "24" },
+
+          { nom: "Andrés Lugo", GM: "22,30_4,15", GV: "25_10,28", GIT: "5_20", BTL1: "19" }
+
+        ];
+
+        const DEMO_NAMES = "Norte,Centro,Sur,Occidente,Oriente";
+
+
+
+        // Último recurso: lee cada {...} por separado para que un registro dañado no tire a los demás
+
+        let badRecords = 0;
+
+        const rescue = (text) =>
+
+          (text.match(/\{[^{}]*\}/g) || []).map((t) => {
+
+            try { return JSON.parse(t.replace(/,\s*\}/g, "}")); } catch (e) { badRecords++; return null; }
+
+          }).filter(Boolean);
+
+
+
+        // Lector tolerante: objeto, arreglo, comillas escapadas (&quot;), comas sobrantes
+
+        const parsePayload = (raw) => {
+
+          if (!raw) return [];
+
+          let text = raw.trim();
+
+          if (/^\s*"?\s*[\[{]\s*\\"/.test(text)) {
+
+            text = text.replace(/^\s*"\s*/, "").replace(/\s*"\s*$/, "").replace(/\\"/g, '"');
+
+          }
+
+          if (/&quot;|&#34;/.test(text)) {
+
+            text = text.replace(/&quot;|&#34;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&amp;/g, "&");
+
+          }
+
+          const tryParse = (t) => {
+
+            try {
+
+              let v = JSON.parse(t);
+
+              if (typeof v === "string") v = JSON.parse(v);
+
+              return Array.isArray(v) ? v : [v];
+
+            } catch (e) { return null; }
+
+          };
+
+          const attempts = (t) => tryParse(t) || tryParse("[" + t + "]") || tryParse("[" + t.replace(/\}\s*\{/g, "},{") + "]");
+
+          return attempts(text) || attempts(text.replace(/,\s*([}\]])/g, "$1")) || rescue(text);
+
+        };
+
+        const parseNames = (raw) => {
+
+          let text = String(raw || "").trim();
+
+          if (!text || hasPlaceholder(text)) return [];
+
+          if (/&quot;|&#34;/.test(text)) text = text.replace(/&quot;|&#34;/g, '"').replace(/&amp;/g, "&");
+
+          if (/^\s*\[/.test(text)) {
+
+            try { const arr = JSON.parse(text); if (Array.isArray(arr)) return arr.map((s) => String(s).trim()); } catch (e) { /* sigue */ }
+
+          }
+
+          return text.replace(/^[\[\s"']+|[\]\s"']+$/g, "").split(",").map((s) => s.trim().replace(/^["']|["']$/g, ""));
+
+        };
+
+        // Busca una clave sin importar mayúsculas ni espacios
+
+        const pick = (p, ...keys) => {
+
+          for (const k of keys) {
+
+            const real = Object.keys(p).find((x) => x.trim().toLowerCase() === k.toLowerCase());
+
+            if (real !== undefined && p[real] !== null && p[real] !== undefined) return p[real];
+
+          }
+
+          return undefined;
+
+        };
+
+        // Días únicos y válidos (1-31): "3, 8,,8" -> ["3","8"]
+
+        const splitDays = (v) =>
+
+          v === undefined || v === null
+
+            ? []
+
+            : Array.from(new Set(
+
+                String(v).split(",").map((d) => d.trim()).filter((d) => /^\d{1,2}$/.test(d))
+
+                  .map((d) => String(parseInt(d, 10))).filter((d) => +d >= 1 && +d <= 31)
+
+              ));
+
+        const cleanText = (v) => {
+
+          const s = String(v ?? "").trim();
+
+          return !s || hasPlaceholder(s) || /^(null|undefined)$/i.test(s) ? "" : s;
+
+        };
+
+
+
+        // "3,8_12" -> 3 y 8 en la primera sede de ORDEN_SEDES, 12 en la segunda
+
+        const SITES = { zr: { name: "USE", code: "USE" }, vr: { name: "GVM", code: "GVM" } };
+
+        const SITE_KEYS = CONFIG.ORDEN_SEDES;
+
+        const splitSites = (v) => {
+
+          const parts = String(v ?? "").split("_");
+
+          return { [SITE_KEYS[0]]: new Set(splitDays(parts[0])), [SITE_KEYS[1]]: new Set(splitDays(parts.slice(1).join(","))) };
+
+        };
+
+
+
+        const BTL_NAMES = (() => {
+
+          const names = parseNames(UNRESOLVED ? DEMO_NAMES : rawNames);
+
+          return [0, 1, 2, 3, 4].map((i) => names[i] || "BTL " + (i + 1));
+
+        })();
+
+
+
+        const hasDays = (p) =>
+
+          ["cur", "next"].some((k) => ["m", "v", "i"].some((t) => SITE_KEYS.some((x) => p.g[k][t][x].size))) ||
+
+          p.btl.some((b) => b.m.size || b.v.size);
+
+
+
+        const records = UNRESOLVED ? DEMO : parsePayload(rawData).flat();
+
+        const people = records
+
+          .filter((o) => o && typeof o === "object")
+
+          .map((o) => ({
+
+            nombre: cleanText(pick(o, "nom", "nombre")),
+
+            g: {
+
+              cur: { m: splitSites(pick(o, "GM", "GD")), v: splitSites(pick(o, "GV", "GN")), i: splitSites(pick(o, "GIT")) },
+
+              next: { m: splitSites(pick(o, ...CONFIG.NEXT_KEYS.m)), v: splitSites(pick(o, ...CONFIG.NEXT_KEYS.v)), i: splitSites(pick(o, ...CONFIG.NEXT_KEYS.i)) }
+
+            },
+
+            // BTL matutino (BTLn) y vespertino (BTLnV)
+
+            btl: [1, 2, 3, 4, 5].map((n) => ({ m: new Set(splitDays(pick(o, "BTL" + n))), v: new Set(splitDays(pick(o, "BTL" + n + "V"))) }))
+
+          }))
+
+          .filter((p) => p.nombre || hasDays(p))
+
+          .map((p) => Object.assign(p, { nombre: p.nombre || "Sin nombre" }))
+
+          .sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
+
+
+
+        // Iniciales sin repetir: AL; si dos coinciden, se alargan (ANL / ANA...) y al final se numeran
+
+        (() => {
+
+          const words = (p) => p.nombre.split(/\s+/).filter(Boolean);
+
+          const forms = [
+
+            (w) => w[0][0] + (w[1] ? w[1][0] : w[0][1] || ""),
+
+            (w) => w[0][0] + (w[1] ? w[1].slice(0, 2) : w[0].slice(1, 3)),
+
+            (w) => w[0].slice(0, 2) + (w[1] ? w[1][0] : w[0][2] || "")
+
+          ];
+
+          const taken = new Set();
+
+          let pending = people.slice();
+
+          forms.forEach((f) => {
+
+            const groups = new Map();
+
+            pending.forEach((p) => { const k = f(words(p)).toUpperCase(); groups.set(k, (groups.get(k) || []).concat(p)); });
+
+            pending = [];
+
+            groups.forEach((ps, k) => {
+
+              if (ps.length === 1 && !taken.has(k)) { ps[0].ini = k; taken.add(k); } else pending = pending.concat(ps);
+
+            });
+
+          });
+
+          pending.forEach((p) => {
+
+            const base = forms[0](words(p)).toUpperCase();
+
+            let n = 1;
+
+            while (taken.has(base + n)) n++;
+
+            p.ini = base + n; taken.add(p.ini);
+
+          });
+
+        })();
+
+
+
+        const $ = (id) => document.getElementById(id);
+
+
+
+        /* ===================== FECHAS ===================== */
+
+        const now = new Date();
+
+        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+        const CUR = { y: now.getFullYear(), m: now.getMonth() };
+
+        const nd = new Date(CUR.y, CUR.m + 1, 1);
+
+        const NEXT = { y: nd.getFullYear(), m: nd.getMonth() };
+
+        const MONTHS = { cur: CUR, next: NEXT };
+
+        const BTL_KIND = CONFIG.BTL_MES === "siguiente" ? "next" : "cur";
+
+        const kindOf = (d) => {
+
+          if (d.getFullYear() === CUR.y && d.getMonth() === CUR.m) return "cur";
+
+          if (d.getFullYear() === NEXT.y && d.getMonth() === NEXT.m) return "next";
+
+          return null;
+
+        };
+
+        const monthName = (mo) => new Date(mo.y, mo.m, 1).toLocaleDateString("es-MX", { month: "long" });
+
+        const monthShort = (d) => new Intl.DateTimeFormat("es-MX", { month: "short" }).format(d).replace(".", "");
+
+        const daysIn = (mo) => new Date(mo.y, mo.m + 1, 0).getDate();
+
+        const longDate = (d) => d.toLocaleDateString("es-MX", { weekday: "long", day: "numeric", month: "long" });
+
+        const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+
+
+        const HAS_NEXT = BTL_KIND === "next" || people.some((p) => ["m", "v", "i"].some((t) => SITE_KEYS.some((x) => p.g.next[t][x].size)));
+
+        const inScope = (kind, day) => kind === "cur" || (kind === "next" && HAS_NEXT && (day <= 5 || BTL_KIND === "next"));
+
+
+
+        /* ===================== ÍCONOS Y ETIQUETAS ===================== */
+
+        const ICONS = {
+
+          morning: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>',
+
+          evening: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>',
+
+          intermediate: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/></svg>'
+
+        };
+
+        const smallIcon = (k) => ICONS[k].replace("<svg ", '<svg width="14" height="14" ');
+
+        const CAT = { m: "morning", v: "evening", i: "intermediate" };
+
+        const LABELS = { m: "Matutina", v: "Vespertina", i: "Intermedia" };
+
+        const SLOT_LABEL = { m: "matutino", v: "vespertino" };
+
+        const chip = (p, cls) => '<span class="chip ' + cls + '">' + esc(p.ini) + "</span>";
+
+
+
+        /* ===================== CONSULTA ===================== */
+
+        const state = { site: "all", person: null, date: today };
+
+
+
+        // Guardias de un turno: [{ p, site }], ordenadas por sede (respeta los filtros)
+
+        const guardiasOn = (kind, day, t, who = state.person) => {
+
+          if (kind === "next" && day > 5) return [];
+
+          const out = [];
+
+          SITE_KEYS.forEach((x) => {
+
+            if (state.site !== "all" && state.site !== x) return;
+
+            people.forEach((p) => { if ((!who || who === p) && p.g[kind][t][x].has(String(day))) out.push({ p, site: x }); });
+
+          });
+
+          return out;
+
+        };
+
+        // BTL de un turno: [{ p, btl }]
+
+        const btlsOn = (kind, day, slot, who = state.person) => {
+
+          const out = [];
+
+          if (kind !== BTL_KIND) return out;
+
+          BTL_NAMES.forEach((_, i) => people.forEach((p) => { if ((!who || who === p) && p.btl[i][slot].has(String(day))) out.push({ p, btl: i }); }));
+
+          return out;
+
+        };
+
+        const monthDays = (kind) => Array.from({ length: daysIn(MONTHS[kind]) }, (_, i) => i + 1);
+
+
+
+        /* ===================== PANEL LATERAL ===================== */
+
+        const plural = (n, one, many) => n + " " + (n === 1 ? one : many);
+
+        const PL = { m: ["matutina", "matutinas"], v: ["vespertina", "vespertinas"], i: ["intermedia", "intermedias"] };
+
+
+
+        const notes = [];
+
+        if (UNRESOLVED) notes.push("Modo demostración: no se recibieron datos reales.");
+
+        else if (!people.length) notes.push("No se pudieron leer los datos de los asesores.");
+
+        if (badRecords) notes.push(plural(badRecords, "registro no se pudo leer y no aparece.", "registros no se pudieron leer y no aparecen."));
+
+        if (notes.length) { $("note").textContent = notes.join(" "); $("note").style.display = ""; }
+
+        $("peopleCount").textContent = plural(people.length, "asesor", "asesores");
+
+
+
+        const renderDetail = () => {
+
+          const d = state.date, kind = kindOf(d), day = d.getDate();
+
+          const txt = longDate(d);
+
+          let html = "<h1>" + (d.getTime() === today.getTime() ? "Hoy, " + esc(txt) : esc(txt.charAt(0).toUpperCase() + txt.slice(1))) + "</h1>";
+
+          let any = false;
+
+          ["m", "v", "i"].forEach((t) => {
+
+            const gs = guardiasOn(kind, day, t);
+
+            if (!gs.length) return;
+
+            any = true;
+
+            html += '<div class="turn"><span class="pill ' + CAT[t] + '">' + smallIcon(CAT[t]) + LABELS[t] + '</span><ul class="turn-people">' +
+
+              gs.map((g) => "<li>" + chip(g.p, g.site) + "<span>" + esc(g.p.nombre) + '</span><span class="where">' + SITES[g.site].name + "</span></li>").join("") + "</ul></div>";
+
+          });
+
+          const bs = ["m", "v"].flatMap((slot) => btlsOn(kind, day, slot).map((b) => Object.assign(b, { slot })));
+
+          if (bs.length) {
+
+            any = true;
+
+            html += '<div class="turn"><span class="pill btl">BTL</span><ul class="turn-people">' +
+
+              bs.map((b) => "<li>" + chip(b.p, "b" + b.btl) + "<span>" + esc(b.p.nombre) + '</span><span class="where">' + esc(BTL_NAMES[b.btl]) + ", " + SLOT_LABEL[b.slot] + "</span></li>").join("") + "</ul></div>";
+
+          }
+
+          if (!any) html += '<span class="empty-state">' + (state.person ? esc(state.person.nombre) + " no tiene" : "No hay") + " guardias ni BTL este día.</span>";
+
+          $("dayDetail").innerHTML = html;
+
+        };
+
+
+
+        const renderSummary = () => {
+
+          $("gTitle").textContent = "Guardias de " + monthName(CUR);
+
+          $("gCounts").innerHTML = SITE_KEYS.filter((x) => state.site === "all" || state.site === x).map((x) => {
+
+            const pills = ["m", "v", "i"].map((t) => {
+
+              const n = monthDays("cur").reduce((s, d) => s + guardiasOn("cur", d, t).filter((g) => g.site === x).length, 0);
+
+              return n ? '<span class="pill ' + CAT[t] + '">' + smallIcon(CAT[t]) + plural(n, PL[t][0], PL[t][1]) + "</span>" : "";
+
+            }).join("");
+
+            return '<div class="site-group"><div class="site-name"><span class="chip ' + x + '">' + SITES[x].code + "</span>" +
+
+              '</div><div class="counts">' + (pills || '<span class="empty-state">Sin guardias.</span>') + "</div></div>";
+
+          }).join("");
+
+
+
+          $("bTitle").textContent = "BTL de " + monthName(MONTHS[BTL_KIND]);
+
+          const counts = [0, 0, 0, 0, 0];
+
+          monthDays(BTL_KIND).forEach((d) => ["m", "v"].forEach((s) => btlsOn(BTL_KIND, d, s).forEach((b) => counts[b.btl]++)));
+
+          $("bCounts").innerHTML = counts.map((n, i) => (n ? '<span class="pill btl"><i class="dot sw' + i + '"></i>' + esc(BTL_NAMES[i]) + " · " + n + "</span>" : "")).join("") ||
+
+            '<span class="empty-state">Sin BTL asignados.</span>';
+
+        };
+
+
+
+        const renderPeople = () => {
+
+          $("clearPerson").hidden = !state.person;
+
+          $("people").innerHTML = people.map((p, idx) => {
+
+            const nums = ["m", "v", "i"].map((t) => {
+
+              const n = monthDays("cur").reduce((s, d) => s + guardiasOn("cur", d, t, p).length, 0);
+
+              return n ? '<span title="' + plural(n, PL[t][0], PL[t][1]) + '">' + smallIcon(CAT[t]) + n + "</span>" : "";
+
+            }).join("");
+
+            const b = monthDays(BTL_KIND).reduce((s, d) => s + btlsOn(BTL_KIND, d, "m", p).length + btlsOn(BTL_KIND, d, "v", p).length, 0);
+
+            return '<li><button type="button" class="person" data-i="' + idx + '" aria-pressed="' + (state.person === p) + '">' + chip(p, "zr") +
+
+              '<span class="nm">' + esc(p.nombre) + '</span><span class="nums">' + (nums + (b ? "<span>BTL " + b + "</span>" : "") || "Sin turnos") + "</span></button></li>";
+
+          }).join("") || '<li class="empty-state">No hay asesores para mostrar.</li>';
+
+        };
+
+
+
+        /* ===================== CELDAS ===================== */
+
+        const calendarEl = $("calendar");
+
+        let calendar = null;
+
+        const cells = new Map(); // elemento de la celda -> fecha
+
+
+
+        const ROW = 22, CHIP_H = 18, PAD = 8, GAP = 3;
+
+        const ruler = document.createElement("canvas").getContext("2d");
+
+        const chipWidth = (text) => {
+
+          ruler.font = "800 10.56px " + getComputedStyle(document.body).fontFamily;
+
+          return Math.max(26, Math.ceil(ruler.measureText(text).width) + 13);
+
+        };
+
+
+
+        // Acomoda las iniciales dentro del triángulo; si no caben todas, termina con "+N"
+
+        const placeChips = (layer, slot, items, hasIcon, W, H, dateW, box) => {
+
+          if (!items.length) return;
+
+          const span = (r) => { // ancho libre del renglón r
+
+            const top = slot === "m" ? PAD + r * ROW : H - PAD - CHIP_H - r * ROW;
+
+            const bottom = top + CHIP_H;
+
+            if (top < 0 || bottom > H) return null;
+
+            const hits = box && top < box.b + 2 && bottom > box.t - 2;
+
+            let free;
+
+            if (slot === "m") {
+
+              let right = W * (1 - bottom / H) - 1;
+
+              if (r === 0) right = Math.min(right, W - dateW);
+
+              if (hits) right = Math.min(right, box.l - 3);
+
+              free = right - PAD;
+
+            } else {
+
+              let left = W * (1 - top / H) + 1;
+
+              if (hits) left = Math.max(left, box.r + 3);
+
+              free = W - PAD - left;
+
+            }
+
+            return { top, free };
+
+          };
+
+          const tryFit = (list) => {
+
+            const out = [];
+
+            let r = 0, row = span(0), used = hasIcon ? 18 + GAP : 0;
+
+            for (const it of list) {
+
+              while (row && used + it.w > row.free) { r++; row = span(r); used = 0; }
+
+              if (!row) return null;
+
+              out.push({ it, top: row.top, x: used });
+
+              used += it.w + GAP;
+
+            }
+
+            return out;
+
+          };
+
+          let fit = null;
+
+          for (let n = items.length; n >= 0 && !fit; n--) {
+
+            const rest = items.length - n;
+
+            const more = { text: "+" + rest, cls: "more", w: chipWidth("+" + rest) };
+
+            fit = tryFit(rest ? items.slice(0, n).concat(more) : items);
+
+          }
+
+          const side = slot === "m" ? "left" : "right";
+
+          const tone = hasIcon ? "on-" + slot : "on-blank";
+
+          const add = (html, cls, top, x, w) => {
+
+            const el = document.createElement("span");
+
+            el.className = cls; el.innerHTML = html;
+
+            el.style.top = top + "px"; el.style[side] = PAD + x + "px"; el.style.width = w + "px";
+
+            layer.appendChild(el);
+
+          };
+
+          if (hasIcon) add(ICONS[CAT[slot]], "ico " + tone, span(0).top, 0, 18);
+
+          (fit || []).forEach((f) => add(esc(f.it.text), "chip " + tone + " " + f.it.cls, f.top, f.x, f.it.w));
+
+        };
+
+
+
+        const drawCell = (el, date) => {
+
+          const frame = el.querySelector(".fc-daygrid-day-frame");
+
+          const old = frame.querySelector(".split-day-container");
+
+          if (old) old.remove();
+
+          const kind = kindOf(date), day = date.getDate();
+
+          const g = { m: guardiasOn(kind, day, "m"), v: guardiasOn(kind, day, "v"), i: guardiasOn(kind, day, "i") };
+
+          const b = { m: btlsOn(kind, day, "m"), v: btlsOn(kind, day, "v") };
+
+
+
+          const box = document.createElement("div");
+
+          box.className = "split-day-container" + (date.getTime() === state.date.getTime() ? " selected" : "");
+
+          box.innerHTML = '<div class="half m' + (g.m.length ? " g-m" : "") + '"></div><div class="half v' + (g.v.length ? " g-v" : "") + '"></div><div class="chips-layer"></div>';
+
+          frame.insertBefore(box, frame.firstChild);
+
+
+
+          // Texto completo al pasar el cursor y para lectores de pantalla
+
+          const lines = [];
+
+          ["m", "v", "i"].forEach((t) => SITE_KEYS.forEach((x) => {
+
+            const ns = g[t].filter((q) => q.site === x).map((q) => q.p.nombre);
+
+            if (ns.length) lines.push(LABELS[t] + " " + SITES[x].name + ": " + ns.join(", "));
+
+          }));
+
+          ["m", "v"].forEach((s) => b[s].forEach((q) => lines.push("BTL " + BTL_NAMES[q.btl] + " (" + SLOT_LABEL[s] + "): " + q.p.nombre)));
+
+          box.title = lines.join("\n");
+
+          el.setAttribute("aria-label", longDate(date) + ". " + (lines.join(". ") || "Sin guardias ni BTL"));
+
+
+
+          const W = box.clientWidth, H = box.clientHeight;
+
+          let hole = null;
+
+          if (g.i.length) {
+
+            const shown = g.i.length > 4 ? g.i.slice(0, 3) : g.i;
+
+            const c = document.createElement("div");
+
+            c.className = "guardia-center";
+
+            c.innerHTML = '<span class="git">GIT</span><span class="who' + (g.i.length > 1 ? " two" : "") + '">' +
+
+              shown.map((q) => chip(q.p, q.site)).join("") + (g.i.length > 4 ? '<span class="chip more">+' + (g.i.length - 3) + "</span>" : "") + "</span>";
+
+            box.appendChild(c);
+
+            const w = c.offsetWidth, h = c.offsetHeight;
+
+            hole = { l: (W - w) / 2, r: (W + w) / 2, t: (H - h) / 2, b: (H + h) / 2 };
+
+          }
+
+          const num = el.querySelector(".fc-daygrid-day-number");
+
+          const dateW = (num ? num.offsetWidth : 28) + 11;
+
+          ["m", "v"].forEach((s) => {
+
+            const items = g[s].map((q) => ({ text: q.p.ini, cls: q.site, w: chipWidth(q.p.ini) }))
+
+              .concat(b[s].map((q) => ({ text: q.p.ini, cls: "b" + q.btl, w: chipWidth(q.p.ini) })));
+
+            placeChips(box.querySelector(".chips-layer"), s, items, g[s].length > 0, W, H, dateW, hole);
+
+          });
+
+        };
+
+        const drawCells = () => cells.forEach((date, el) => drawCell(el, date));
+
+
+
+        const refresh = () => { renderDetail(); renderSummary(); renderPeople(); drawCells(); };
+
+
+
+        const selectDay = (date) => {
+
+          state.date = date;
+
+          renderDetail();
+
+          drawCells();
+
+          if (window.matchMedia("(max-width: 900px)").matches) $("dayDetail").scrollIntoView({ block: "start" });
+
+        };
+
+
+
+        renderDetail(); renderSummary(); renderPeople();
+
+
+
+        $("siteFilter").addEventListener("click", (e) => {
+
+          const btn = e.target.closest("button[data-site]");
+
+          if (!btn) return;
+
+          state.site = btn.dataset.site;
+
+          $("siteFilter").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === btn)));
+
+          refresh();
+
+        });
+
+        $("people").addEventListener("click", (e) => {
+
+          const btn = e.target.closest(".person");
+
+          if (!btn) return;
+
+          const p = people[+btn.dataset.i];
+
+          state.person = state.person === p ? null : p;
+
+          refresh();
+
+          $("people").querySelector('[data-i="' + btn.dataset.i + '"]').focus();
+
+        });
+
+        $("clearPerson").addEventListener("click", () => { state.person = null; refresh(); });
+
+
+
+        /* ===================== CALENDARIO ===================== */
+
+        try {
+
+          calendar = new FullCalendar.Calendar(calendarEl, {
+
+            initialView: "dayGridMonth",
+
+            locale: "es",
+
+            firstDay: 0,
+
+            headerToolbar: { left: "title", center: "", right: "prev,next" },
+
+            fixedWeekCount: false,
+
+            height: "auto",
+
+            datesSet: function () {
+
+              const d = calendar.getDate();
+
+              const isCur = d.getMonth() === CUR.m && d.getFullYear() === CUR.y;
+
+              const prevButton = calendarEl.querySelector(".fc-prev-button");
+
+              const nextButton = calendarEl.querySelector(".fc-next-button");
+
+              // Solo se navega al mes siguiente si llegaron datos de ese mes
+
+              if (prevButton) prevButton.style.display = isCur ? "none" : "inline-block";
+
+              if (nextButton) nextButton.style.display = isCur && HAS_NEXT ? "inline-block" : "none";
+
+              drawCells();
+
+            },
+
+            dayCellClassNames: (arg) => {
+
+              const k = kindOf(arg.date);
+
+              const ok = k && inScope(k, arg.date.getDate());
+
+              return ok ? ["pickable"].concat(arg.isOther ? ["has-data"] : []) : [];
+
+            },
+
+            dayCellContent: (arg) => {
+
+              const k = kindOf(arg.date);
+
+              return { html: arg.isOther && k && inScope(k, arg.date.getDate()) ? arg.date.getDate() + " " + monthShort(arg.date) : String(arg.date.getDate()) };
+
+            },
+
+            dayCellDidMount: function (info) {
+
+              const kind = kindOf(info.date);
+
+              if (!kind || !inScope(kind, info.date.getDate())) return;
+
+              const date = new Date(info.date.getFullYear(), info.date.getMonth(), info.date.getDate());
+
+              cells.set(info.el, date);
+
+              info.el.tabIndex = 0;
+
+              info.el.addEventListener("click", () => selectDay(date));
+
+              info.el.addEventListener("keydown", (e) => {
+
+                if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectDay(date); }
+
+              });
+
+            },
+
+            dayCellWillUnmount: (info) => { cells.delete(info.el); }
+
+          });
+
+          calendar.render();
+
+          drawCells();
+
+          // El ancho de la celda y la tipografía cambian lo que cabe
+
+          let timer = 0;
+
+          new ResizeObserver(() => { clearTimeout(timer); timer = setTimeout(drawCells, 80); }).observe(calendarEl);
+
+          if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawCells);
+
+        } catch (err) {
+
+          console.error("No se pudo mostrar el calendario:", err);
+
+          calendarEl.textContent = "No se pudo cargar el calendario. Recarga la página.";
+
+        }
+
+      });
+
+    </script>
+
+  </body>
+
+</html>

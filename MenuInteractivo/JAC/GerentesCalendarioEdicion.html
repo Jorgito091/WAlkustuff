@@ -1,0 +1,2653 @@
+<!doctype html>
+
+<html lang="es">
+
+  <head>
+
+    <meta charset="UTF-8" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Calendario de Guardias por Zona</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.css" rel="stylesheet" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+    <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+    <style>
+
+      :root {
+
+        --ink: #35364c;
+
+        --ink-hover: #2a2b3d;
+
+        --ink-soft: #6a6c82;
+
+        --panel: #eceef2;
+
+        --line: #b6b6b6;
+
+        --line-soft: #d5d8df;
+
+        --paper: #ffffff;
+
+        --day: #f0d58a;
+
+        --pending: #b26a00;
+
+        --weekend: #7b2d4a;
+
+      }
+
+
+
+      body {
+
+        font-family: "Hanken Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+
+        background-color: var(--paper);
+
+        color: var(--ink);
+
+        margin: 0;
+
+        padding: 0;
+
+        box-sizing: border-box;
+
+        display: flex;
+
+        align-items: stretch;
+
+        min-height: 100vh;
+
+      }
+
+      .main-container {
+
+        width: 100%;
+
+        max-width: 100%;
+
+        display: flex;
+
+        gap: 0;
+
+        box-sizing: border-box;
+
+        align-items: stretch;
+
+        min-height: 100vh;
+
+      }
+
+
+
+      /* Panel izquierdo: usuario, zona, leyenda y envío */
+
+      .sidebar-column {
+
+        order: -1;
+
+        flex: 0 0 300px;
+
+        box-sizing: border-box;
+
+        display: flex;
+
+        flex-direction: column;
+
+        justify-content: space-between;
+
+        background: var(--panel);
+
+        border-right: 1px solid var(--line);
+
+        padding: 32px 24px;
+
+      }
+
+      .sidebar-top { display: flex; flex-direction: column; gap: 16px; }
+
+      .sidebar-bottom { padding-top: 24px; }
+
+
+
+      #header-subtitle {
+
+        color: var(--ink-soft);
+
+        font-size: 0.82rem;
+
+        font-weight: 500;
+
+        line-height: 1.4;
+
+        margin-top: -6px;
+
+      }
+
+      .selected-count { color: var(--ink); font-size: 0.95rem; font-weight: 700; }
+
+      .selected-count.over { color: #b3261e; }
+
+
+
+      .legends-header-row {
+
+        font-size: 0.78rem;
+
+        font-weight: 600;
+
+        color: var(--ink-soft);
+
+        display: flex;
+
+        justify-content: space-between;
+
+        align-items: center;
+
+        margin-top: 8px;
+
+        border-top: 1px solid var(--line);
+
+        padding-top: 16px;
+
+      }
+
+      .legends-container { display: flex; flex-direction: column; gap: 2px; }
+
+      .legend-item {
+
+        font-size: 0.88rem;
+
+        color: var(--ink);
+
+        display: flex;
+
+        justify-content: space-between;
+
+        align-items: center;
+
+        cursor: pointer;
+
+        padding: 8px 10px;
+
+        margin: 0 -10px;
+
+        border-radius: 6px;
+
+        border-left: 3px solid transparent;
+
+        transition: background-color 0.15s ease;
+
+      }
+
+      .legend-item:hover { background-color: rgba(53, 54, 76, 0.07); }
+
+      .legend-item:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+
+      .legend-item.dirty > span:first-child::after { content: " •"; color: var(--pending); font-weight: 700; }
+
+      .legend-item.active {
+
+        background-color: #fff;
+
+        border-left-color: var(--ink);
+
+        font-weight: 700;
+
+        box-shadow: 0 1px 2px rgba(53, 54, 76, 0.08);
+
+      }
+
+      #pendingInfo { color: var(--pending); font-size: 0.78rem; font-weight: 600; line-height: 1.4; }
+
+
+
+      /* Selector de zona (toggle) */
+
+      .zone-picker { display: flex; flex-direction: column; gap: 6px; }
+
+      .zone-picker .zone-title { color: var(--ink-soft); font-size: 0.78rem; font-weight: 600; }
+
+      .zone-toggle {
+
+        display: grid;
+
+        grid-template-columns: 1fr 1fr;
+
+        gap: 4px;
+
+        padding: 4px;
+
+        background: #fff;
+
+        border: 1px solid var(--line);
+
+        border-radius: 8px;
+
+      }
+
+      .zone-btn {
+
+        position: relative;
+
+        font-family: inherit;
+
+        font-size: 0.88rem;
+
+        font-weight: 700;
+
+        color: var(--ink);
+
+        background: transparent;
+
+        border: 0;
+
+        border-radius: 5px;
+
+        padding: 9px 6px;
+
+        cursor: pointer;
+
+        transition: background-color 0.15s ease, color 0.15s ease;
+
+      }
+
+      .zone-btn:hover:not(.active) { background: rgba(53, 54, 76, 0.07); }
+
+      .zone-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+      .zone-btn.active { background: var(--ink); color: #fff; }
+
+      /* Punto naranja si esa zona tiene cambios sin enviar del asesor seleccionado */
+
+      .zone-btn.dirty::after { content: " •"; color: var(--pending); }
+
+      .zone-btn.active.dirty::after { color: #f0c27a; }
+
+
+
+      /* Etiqueta de zona sobre el calendario */
+
+      .zone-chip {
+
+        display: inline-block;
+
+        margin-bottom: 10px;
+
+        font-size: 0.75rem;
+
+        font-weight: 700;
+
+        letter-spacing: 0.06em;
+
+        text-transform: uppercase;
+
+        color: var(--ink-soft);
+
+      }
+
+
+
+      /* Panel derecho: calendario */
+
+      .calendar-column {
+
+        flex: 1;
+
+        min-width: 0;
+
+        box-sizing: border-box;
+
+        padding: 32px 36px;
+
+        background: var(--paper);
+
+      }
+
+      #calendar { background: var(--paper); width: 100%; }
+
+      .fc {
+
+        --fc-border-color: var(--line-soft);
+
+        --fc-button-bg-color: transparent;
+
+        --fc-button-border-color: transparent;
+
+        --fc-button-text-color: var(--ink);
+
+        --fc-button-hover-bg-color: rgba(53, 54, 76, 0.08);
+
+        --fc-button-hover-border-color: transparent;
+
+        --fc-button-active-bg-color: rgba(53, 54, 76, 0.14);
+
+        --fc-button-active-border-color: transparent;
+
+        --fc-today-bg-color: transparent;
+
+        font-size: 0.9rem;
+
+      }
+
+      .fc .fc-button-primary:focus { box-shadow: 0 0 0 2px var(--ink); }
+
+      .fc-toolbar-title {
+
+        font-size: 1.5rem !important;
+
+        font-weight: 700;
+
+        letter-spacing: -0.02em;
+
+        color: var(--ink);
+
+        text-transform: capitalize;
+
+      }
+
+      .fc-col-header-cell-cushion {
+
+        font-weight: 600;
+
+        color: var(--ink-soft);
+
+        text-transform: capitalize;
+
+        font-size: 0.82rem;
+
+        padding-bottom: 12px !important;
+
+      }
+
+      .fc-daygrid-day { height: 140px !important; }
+
+      .fc-daygrid-day-frame { position: relative; height: 100%; display: flex; flex-direction: column; }
+
+      .fc-daygrid-day-top {
+
+        flex-direction: row !important;
+
+        justify-content: flex-end;
+
+        padding: 6px 8px;
+
+        z-index: 3;
+
+        pointer-events: none;
+
+      }
+
+      .fc-daygrid-day-number {
+
+        font-size: 0.85rem;
+
+        font-weight: 600;
+
+        color: var(--ink);
+
+        background: rgba(255, 255, 255, 0.92);
+
+        padding: 2px 6px;
+
+        border-radius: 4px;
+
+      }
+
+      .fc-day-today .fc-daygrid-day-number { background: var(--ink); color: #fff; }
+
+      .fc-day-other .fc-daygrid-day-number { opacity: 0.15; }
+
+
+
+      /* Triángulos */
+
+      .split-day-container {
+
+        position: absolute;
+
+        top: 0;
+
+        left: 0;
+
+        width: 100%;
+
+        height: 100%;
+
+        display: flex;
+
+        z-index: 1;
+
+        overflow: hidden;
+
+        border-radius: 4px;
+
+      }
+
+      .half-triangle.day-shift {
+
+        position: absolute;
+
+        top: 0;
+
+        left: 0;
+
+        width: 100%;
+
+        height: 100%;
+
+        clip-path: polygon(0 0, 100% 0, 0 100%);
+
+        background-color: transparent;
+
+        transition: background-color 0.2s ease;
+
+        cursor: pointer;
+
+        display: flex;
+
+        flex-direction: column;
+
+        align-items: flex-start;
+
+        padding: 8px;
+
+        gap: 3px;
+
+      }
+
+      .half-triangle.night-shift {
+
+        position: absolute;
+
+        top: 0;
+
+        left: 0;
+
+        width: 100%;
+
+        height: 100%;
+
+        clip-path: polygon(100% 0, 100% 100%, 0 100%);
+
+        background-color: transparent;
+
+        transition: background-color 0.2s ease;
+
+        cursor: pointer;
+
+        display: flex;
+
+        flex-direction: column;
+
+        align-items: flex-end;
+
+        justify-content: flex-end;
+
+        padding: 8px;
+
+        gap: 3px;
+
+        text-align: right;
+
+      }
+
+      .half-triangle.day-shift:hover,
+
+      .half-triangle.night-shift:hover { background-color: rgba(53, 54, 76, 0.06); }
+
+      .half-triangle.day-shift.has-active { background-color: var(--day); }
+
+      .half-triangle.night-shift.has-active { background-color: var(--ink); }
+
+      .half-triangle.occupied-other { background-color: var(--panel); }
+
+      .half-triangle.occupied-other:hover { background-color: #dde0e8; }
+
+
+
+      .shift-badge {
+
+        background: #ffffff !important;
+
+        color: var(--ink) !important;
+
+        font-size: 0.65rem;
+
+        font-weight: 700;
+
+        padding: 2px 6px;
+
+        border-radius: 4px;
+
+        letter-spacing: 0.03em;
+
+        box-shadow: 0 0 0 1px rgba(53, 54, 76, 0.16), 0 1px 3px rgba(53, 54, 76, 0.2);
+
+      }
+
+
+
+      /* Botón central para sábados y domingos */
+
+      .weekend-center-btn {
+
+        position: absolute;
+
+        top: 50%;
+
+        left: 50%;
+
+        transform: translate(-50%, -50%);
+
+        z-index: 4;
+
+        width: 70px;
+
+        height: 70px;
+
+        background-color: transparent;
+
+        border: 2px solid #ffffff;
+
+        border-radius: 12px;
+
+        cursor: pointer;
+
+        transition: background-color 0.2s ease, transform 0.15s ease;
+
+        box-shadow: 0 0 0 1px var(--line-soft), 0 3px 6px rgba(53, 54, 76, 0.15);
+
+        display: flex;
+
+        flex-direction: column;
+
+        align-items: center;
+
+        justify-content: center;
+
+        gap: 2px;
+
+        padding: 4px;
+
+      }
+
+      .weekend-center-btn:hover { transform: translate(-50%, -50%) scale(1.03); }
+
+      .weekend-center-btn.has-active { background-color: var(--weekend); }
+
+      .weekend-center-btn.occupied-other { background-color: var(--panel); }
+
+      /* Bloqueado: el asesor seleccionado ya tiene esta guardia en la otra zona */
+
+      .half-triangle.blocked,
+
+      .weekend-center-btn.blocked {
+
+        cursor: not-allowed;
+
+        background-image: repeating-linear-gradient(
+
+          45deg,
+
+          rgba(179, 38, 30, 0.14) 0 6px,
+
+          transparent 6px 12px
+
+        );
+
+      }
+
+
+
+      /* Botón de envío, spinner y palomita */
+
+      .btn-submit {
+
+        background-color: var(--ink);
+
+        color: #fff;
+
+        border: none;
+
+        border-radius: 6px;
+
+        width: 100%;
+
+        padding: 14px;
+
+        font-family: inherit;
+
+        font-size: 0.92rem;
+
+        font-weight: 600;
+
+        cursor: pointer;
+
+        transition: background-color 0.2s ease;
+
+        display: flex;
+
+        justify-content: center;
+
+        align-items: center;
+
+        height: 48px;
+
+      }
+
+      .btn-submit:hover:not(:disabled) { background-color: var(--ink-hover); }
+
+      .btn-submit:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+      .btn-submit:disabled { cursor: not-allowed; opacity: 0.85; }
+
+      .spinner {
+
+        width: 20px;
+
+        height: 20px;
+
+        border: 3px solid rgba(255, 255, 255, 0.3);
+
+        border-radius: 50%;
+
+        border-top-color: #fff;
+
+        animation: spin 0.8s linear infinite;
+
+      }
+
+      @keyframes spin { to { transform: rotate(360deg); } }
+
+      .success-checkmark { display: inline-block; font-size: 1.1rem; color: #4ade80; font-weight: bold; }
+
+
+
+      /* Selector de usuario */
+
+      .user-picker { display: flex; flex-direction: column; gap: 6px; }
+
+      .user-picker label { color: var(--ink-soft); font-size: 0.78rem; font-weight: 600; }
+
+      #userSelect {
+
+        appearance: none;
+
+        -webkit-appearance: none;
+
+        width: 100%;
+
+        font-family: inherit;
+
+        font-size: 1.1rem;
+
+        font-weight: 700;
+
+        letter-spacing: -0.02em;
+
+        color: var(--ink);
+
+        background-color: #fff;
+
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2335364c' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+
+        background-repeat: no-repeat;
+
+        background-position: right 12px center;
+
+        border: 1px solid var(--line);
+
+        border-radius: 6px;
+
+        padding: 11px 34px 11px 12px;
+
+        cursor: pointer;
+
+        transition: border-color 0.2s ease;
+
+      }
+
+      #userSelect:hover { border-color: var(--ink); }
+
+      #userSelect:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-color: var(--ink); }
+
+      #userSelect:disabled { cursor: not-allowed; color: var(--ink-soft); }
+
+
+
+      /* Aviso fijo cuando se pasan de las guardias recomendadas */
+
+      #limitWarning {
+
+        display: none;
+
+        background: #fdeceb;
+
+        border: 1px solid #f2b8b5;
+
+        border-left: 4px solid #b3261e;
+
+        color: #8c1d18;
+
+        border-radius: 6px;
+
+        padding: 10px 12px;
+
+        font-size: 0.8rem;
+
+        font-weight: 600;
+
+        line-height: 1.4;
+
+      }
+
+
+
+      /* Ventana emergente propia (alert() se bloquea dentro de iframes) */
+
+      .modal-overlay {
+
+        display: none;
+
+        position: fixed;
+
+        inset: 0;
+
+        z-index: 99999;
+
+        background: rgba(53, 54, 76, 0.55);
+
+        align-items: center;
+
+        justify-content: center;
+
+        padding: 20px;
+
+        box-sizing: border-box;
+
+      }
+
+      .modal-overlay.open { display: flex; }
+
+      .modal-box {
+
+        background: #fff;
+
+        border-radius: 12px;
+
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+
+        max-width: 440px;
+
+        width: 100%;
+
+        padding: 24px;
+
+        box-sizing: border-box;
+
+        border-top: 5px solid #b3261e;
+
+      }
+
+      .modal-title { font-size: 1.05rem; font-weight: 700; color: var(--ink); margin-bottom: 12px; }
+
+      .modal-body { font-size: 0.9rem; line-height: 1.5; color: var(--ink); }
+
+      .modal-body ul { margin: 0 0 12px; padding-left: 18px; }
+
+      .modal-body li { margin-bottom: 6px; }
+
+      .modal-body p { margin: 0; font-weight: 600; }
+
+      .modal-btn { margin-top: 20px; }
+
+
+
+      /* ===== Impresión (Cmd/Ctrl + P) ===== */
+
+      @page { size: landscape; margin: 8mm; }
+
+      @media print {
+
+        *, *::before, *::after {
+
+          -webkit-print-color-adjust: exact !important;
+
+          print-color-adjust: exact !important;
+
+        }
+
+        body, .main-container { min-height: 0; display: block; }
+
+        .main-container { display: flex; height: 192mm; overflow: hidden; }
+
+        .sidebar-column { flex: 0 0 170px; padding: 10px 12px; height: 192mm; }
+
+        .sidebar-bottom { display: none; }
+
+        .zone-toggle { display: none; }
+
+        .calendar-column { padding: 4px 10px; }
+
+        .fc .fc-toolbar-chunk:last-child { display: none; }
+
+        .fc-toolbar-title { font-size: 1.15rem !important; }
+
+        .fc-col-header-cell-cushion { padding-bottom: 4px !important; }
+
+        .fc-daygrid-day { height: 27mm !important; }
+
+        .fc-daygrid-day-top { padding: 3px 5px; }
+
+        .fc-daygrid-day-number { font-size: 0.7rem; padding: 1px 4px; }
+
+        .half-triangle { padding: 4px !important; gap: 2px !important; cursor: default; }
+
+        .shift-badge { font-size: 0.5rem; padding: 1px 3px; }
+
+        .weekend-center-btn { width: 36px; height: 36px; border-radius: 8px; padding: 2px; }
+
+        .half-triangle:hover, .legend-item:hover { background-color: inherit; }
+
+      }
+
+
+
+      /* Responsividad */
+
+      @media (max-width: 900px) {
+
+        .main-container { flex-direction: column; }
+
+        .sidebar-column { flex: 0 0 auto; border-right: none; border-bottom: 1px solid var(--line); }
+
+        .calendar-column { padding: 20px 12px; }
+
+      }
+
+      @media (max-width: 768px) {
+
+        .weekend-center-btn { width: 50px; height: 50px; border-radius: 8px; }
+
+      }
+
+    </style>
+
+  </head>
+
+
+
+  <body>
+
+    <div class="main-container">
+
+      <!-- Calendario -->
+
+      <div class="calendar-column">
+
+        <span id="zoneChip" class="zone-chip">USE</span>
+
+        <div id="calendar"></div>
+
+      </div>
+
+
+
+      <!-- Panel -->
+
+      <div class="sidebar-column">
+
+        <div class="sidebar-top">
+
+          <div class="user-picker">
+
+            <label for="userSelect">Guardias de</label>
+
+            <select id="userSelect"></select>
+
+          </div>
+
+
+
+          <div class="zone-picker">
+
+            <span class="zone-title" id="zoneTitle">Zona</span>
+
+            <div class="zone-toggle" role="group" aria-labelledby="zoneTitle">
+
+              <button type="button" class="zone-btn active" data-zone="zr" aria-pressed="true">USE</button>
+
+              <button type="button" class="zone-btn" data-zone="vr" aria-pressed="false">GVM</button>
+
+            </div>
+
+          </div>
+
+
+
+          <div id="selectedCount" class="selected-count">Guardias colocadas: 0</div>
+
+          <div id="header-subtitle"></div>
+
+          <div id="limitWarning" role="alert"></div>
+
+          <div id="pendingInfo" style="display:none;"></div>
+
+
+
+          <div class="legends-header-row">
+
+            <span>Nombre</span> <span>Iniciales</span>
+
+          </div>
+
+          <div class="legends-container" id="legendsContainer"></div>
+
+        </div>
+
+
+
+        <div class="sidebar-bottom">
+
+          <button id="submitBtn" class="btn-submit"><span>Enviar Selección</span></button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+
+    <!-- Ventana emergente de avisos -->
+
+    <div id="modalOverlay" class="modal-overlay" role="alertdialog" aria-modal="true" aria-labelledby="modalTitle">
+
+      <div class="modal-box">
+
+        <div id="modalTitle" class="modal-title"></div>
+
+        <div id="modalBody" class="modal-body"></div>
+
+        <button id="modalClose" class="btn-submit modal-btn" type="button">Entendido</button>
+
+      </div>
+
+    </div>
+
+
+
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.js"></script>
+
+    <script>
+
+      document.addEventListener("DOMContentLoaded", function () {
+
+        const rawDataString = `{{09e54.text.value}}`.trim();
+
+
+
+        // ---------- Lector tolerante de los datos inyectados ----------
+
+        // Acepta arreglo u objeto, objetos pegados ({...}{...}), &quot;, comas o llaves sobrantes
+
+        // e ids sin comillas. Un objeto dañado no tira a los demás.
+
+        const parseProfilesData = (raw) => {
+
+          if (!raw) return [];
+
+          let text = raw;
+
+          if (/&quot;|&#34;/.test(text)) {
+
+            text = text
+
+              .replace(/&quot;|&#34;/g, '"')
+
+              .replace(/&#39;|&apos;/g, "'")
+
+              .replace(/&amp;/g, "&");
+
+          }
+
+
+
+          const tryParse = (t) => {
+
+            try {
+
+              const v = JSON.parse(t);
+
+              return Array.isArray(v) ? v : [v];
+
+            } catch (e) {
+
+              return null;
+
+            }
+
+          };
+
+
+
+          const repair = (t) =>
+
+            t
+
+              .replace(/("[A-Za-z_]+"\s*:\s*"[^"]*),\s*("(?:id|_id)"\s*:)/g, '$1",$2')
+
+              .replace(/,\s*([}\]])/g, "$1")
+
+              .replace(/("(?:id|_id)"\s*:\s*)([^"\s,}\[{][^,}\s]*)/g, (m, k, v) =>
+
+                /^(null|true|false)$/.test(v) ? m : k + '"' + v + '"'
+
+              );
+
+
+
+          // Devuelve cada objeto { obj, after }: "after" es el texto que queda entre ese objeto y el siguiente
+
+          const splitObjects = (t) => {
+
+            const out = [];
+
+            let depth = 0, start = -1, inStr = false, esc = false, lastEnd = -1;
+
+            for (let i = 0; i < t.length; i++) {
+
+              const c = t[i];
+
+              if (inStr) {
+
+                if (esc) esc = false;
+
+                else if (c === "\\") esc = true;
+
+                else if (c === '"') inStr = false;
+
+                continue;
+
+              }
+
+              if (c === '"') { inStr = true; continue; }
+
+              if (c === "{") {
+
+                if (depth === 0) {
+
+                  start = i;
+
+                  if (out.length && lastEnd >= 0) out[out.length - 1].after = t.slice(lastEnd + 1, i);
+
+                }
+
+                depth++;
+
+              } else if (c === "}") {
+
+                depth--;
+
+                if (depth === 0 && start >= 0) {
+
+                  out.push({ obj: t.slice(start, i + 1), after: "" });
+
+                  lastEnd = i;
+
+                  start = -1;
+
+                }
+
+                if (depth < 0) depth = 0;
+
+              }
+
+            }
+
+            if (out.length && lastEnd >= 0) out[out.length - 1].after = t.slice(lastEnd + 1);
+
+            return out;
+
+          };
+
+
+
+          let result =
+
+            tryParse(text) ||
+
+            tryParse("[" + text + "]") ||
+
+            tryParse("[" + text.replace(/\}\s*\{/g, "},{") + "]");
+
+          if (result) return result;
+
+
+
+          text = repair(text);
+
+          result =
+
+            tryParse(text) ||
+
+            tryParse("[" + text + "]") ||
+
+            tryParse("[" + text.replace(/\}\s*\{/g, "},{") + "]");
+
+          if (result) return result;
+
+
+
+          result = [];
+
+          splitObjects(text).forEach(({ obj, after }) => {
+
+            const parsed = tryParse(obj);
+
+            if (!parsed) {
+
+              console.error("No se pudo leer este bloque de datos:", obj);
+
+              return;
+
+            }
+
+            // "id" que quedó fuera de las llaves del asesor:  {...},"id":"abc"}
+
+            const m = after.match(/"(?:id|_id)"\s*:\s*"?([^",}\s]+)"?/i);
+
+            if (m) {
+
+              parsed.forEach((o) => {
+
+                if (o && typeof o === "object" && o.id === undefined && o._id === undefined) o.id = m[1];
+
+              });
+
+            }
+
+            result.push(...parsed);
+
+          });
+
+          return result;
+
+        };
+
+
+
+        let parsedProfiles = [];
+
+        try {
+
+          parsedProfiles = parseProfilesData(rawDataString);
+
+        } catch (e) {
+
+          console.error("Error al leer los datos de usuarios:", e);
+
+          parsedProfiles = [];
+
+        }
+
+
+
+        const getInitials = (name) => {
+
+          if (!name || name.trim() === "") return "US";
+
+          return name
+
+            .trim()
+
+            .split(" ")
+
+            .filter((word) => word.length > 0)
+
+            .map((word) => word[0].toUpperCase())
+
+            .join("");
+
+        };
+
+
+
+        // Días únicos y sin vacíos: "3,,"  ->  ["3"],  "4,26,4,26"  ->  ["4","26"]
+
+        const splitDays = (v) =>
+
+          v ? Array.from(new Set(v.toString().split(",").map((d) => d.trim()).filter(Boolean))) : [];
+
+
+
+        // Busca un campo sin importar mayúsculas/espacios ("GITVR", "gitvr", " GitVr ")
+
+        const fieldOf = (p, name) => {
+
+          const k = Object.keys(p).find((key) => key.trim().toLowerCase() === name);
+
+          return k === undefined ? undefined : p[k];
+
+        };
+
+
+
+        // Id del asesor: id, _id, ID, user_id, usuario_id... o anidado ({ user: { _id } })
+
+        const ID_KEYS = ["id", "_id", "user_id", "userid", "usuario_id", "id_usuario", "idusuario", "id_user"];
+
+        const idFrom = (v) => {
+
+          if (v === undefined || v === null) return "";
+
+          if (typeof v === "object") return idFrom(v.$oid ?? v._id ?? v.id);
+
+          return String(v).trim();
+
+        };
+
+        const findId = (p, depth = 0) => {
+
+          for (const name of ID_KEYS) {
+
+            const v = idFrom(fieldOf(p, name));
+
+            if (v) return v;
+
+          }
+
+          if (depth < 2) {
+
+            for (const k of Object.keys(p)) {
+
+              const v = p[k];
+
+              if (v && typeof v === "object" && !Array.isArray(v)) {
+
+                const inner = findId(v, depth + 1);
+
+                if (inner) return inner;
+
+              }
+
+            }
+
+          }
+
+          return "";
+
+        };
+
+
+
+        // Primer número que traiga un valor ("6", " 6 ", "6,,", "6,6"); null si no hay
+
+        const parseQty = (v) => {
+
+          const m = String(Array.isArray(v) ? v[0] : v ?? "").match(/\d+(?:[.,]\d+)?/);
+
+          return m ? m[0].replace(",", ".") : null;
+
+        };
+
+
+
+        // ---------- Zonas ----------
+
+        const ZONES = {
+
+          zr: { label: "USE", suffix: "ZR" },
+
+          vr: { label: "GVM", suffix: "VR" },
+
+        };
+
+        const ZONE_KEYS = Object.keys(ZONES);
+
+        let currentZone = "zr";
+
+
+
+        // Campos de guardias y su nombre en el objeto que se envía (gt se envía como GN)
+
+        const SHIFT_FIELDS = ["gd", "gt", "smgd", "smgn", "git", "gits"];
+
+        const OUT_NAME = { gd: "GD", gt: "GN", smgd: "SMGD", smgn: "SMGN", git: "GIT", gits: "GITS" };
+
+
+
+        const numSort = (a, b) => Number(a) - Number(b);
+
+
+
+        const profiles = parsedProfiles
+
+          .filter((p) => p && p.nombre && p.nombre.trim() !== "")
+
+          .map((p) => {
+
+
+
+            // Guardias por zona: gdzr, gtzr, ... / gdvr, gtvr, ...
+
+            const z = {};
+
+            const cantidad = {};
+
+            ZONE_KEYS.forEach((zk) => {
+
+              z[zk] = {};
+
+              SHIFT_FIELDS.forEach((f) => {
+
+                z[zk][f] = splitDays(fieldOf(p, f + zk));
+
+              });
+
+              // Guardias recomendadas: pczr / pcvr; si la zona no trae, se usa pc
+
+              cantidad[zk] = parseQty(fieldOf(p, "pc" + zk)) ?? parseQty(fieldOf(p, "pc"));
+
+            });
+
+
+
+            return {
+
+              id: findId(p),
+
+              raw: p,
+
+              nombre: p.nombre.trim(),
+
+              iniciales: getInitials(p.nombre),
+
+              z,
+
+              cantidad,
+
+            };
+
+          });
+
+
+
+        // ---------- Caché de lo último enviado (por usuario, ambas zonas) ----------
+
+        const zoneSnapshot = (prof, zk) =>
+
+          JSON.stringify(SHIFT_FIELDS.map((f) => prof.z[zk][f].slice().sort(numSort)));
+
+        const snapshotOf = (prof) => JSON.stringify(ZONE_KEYS.map((zk) => zoneSnapshot(prof, zk)));
+
+
+
+        profiles.forEach((prof) => {
+
+          prof.saved = snapshotOf(prof);
+
+          prof.savedZones = {};
+
+          ZONE_KEYS.forEach((zk) => (prof.savedZones[zk] = zoneSnapshot(prof, zk)));
+
+        });
+
+        const isDirty = (prof) => snapshotOf(prof) !== prof.saved;
+
+        const isZoneDirty = (prof, zk) => zoneSnapshot(prof, zk) !== prof.savedZones[zk];
+
+
+
+        const legendsContainer = document.getElementById("legendsContainer");
+
+        const selectedCount = document.getElementById("selectedCount");
+
+        const userSelect = document.getElementById("userSelect");
+
+        const headerSubtitle = document.getElementById("header-subtitle");
+
+        const submitBtn = document.getElementById("submitBtn");
+
+        const pendingInfo = document.getElementById("pendingInfo");
+
+        const limitWarning = document.getElementById("limitWarning");
+
+        const zoneChip = document.getElementById("zoneChip");
+
+        const zoneButtons = Array.from(document.querySelectorAll(".zone-btn"));
+
+        let renderSubmitStateRef = () => {};
+
+
+
+        // Sets del usuario seleccionado en la zona activa
+
+        const activeCurrentDays = new Set();
+
+        const activeCurrentNights = new Set();
+
+        const activeNextDays = new Set();
+
+        const activeNextNights = new Set();
+
+        const activeCurrentGitDays = new Set();
+
+        const activeNextGitDays = new Set();
+
+
+
+        const stateMap = [
+
+          ["gd", activeCurrentDays],
+
+          ["gt", activeCurrentNights],
+
+          ["smgd", activeNextDays],
+
+          ["smgn", activeNextNights],
+
+          ["git", activeCurrentGitDays],
+
+          ["gits", activeNextGitDays],
+
+        ];
+
+
+
+        let selectedIndex = -1;
+
+        const getSelectedProfile = () => profiles[selectedIndex] || null;
+
+
+
+        // Zona contraria a la activa (o a la que se indique)
+
+        const otherZoneOf = (zk) => ZONE_KEYS.find((z) => z !== zk);
+
+        const SHIFT_LABEL = {
+
+          gd: "turno de día", smgd: "turno de día",
+
+          gt: "turno de noche", smgn: "turno de noche",
+
+          git: "guardia de fin de semana", gits: "guardia de fin de semana",
+
+        };
+
+        const MONTH_OF = {
+
+          gd: "este mes", gt: "este mes", git: "este mes",
+
+          smgd: "el próximo mes", smgn: "el próximo mes", gits: "el próximo mes",
+
+        };
+
+        // Guardias que el asesor tiene repetidas en las dos zonas (mismo día y mismo triángulo)
+
+        const conflictsOf = (prof) => {
+
+          const out = [];
+
+          SHIFT_FIELDS.forEach((f) => {
+
+            const otros = prof.z.vr[f];
+
+            prof.z.zr[f].forEach((d) => {
+
+              if (otros.includes(d)) out.push(SHIFT_LABEL[f] + " del día " + d + " (" + MONTH_OF[f] + ")");
+
+            });
+
+          });
+
+          return out;
+
+        };
+
+
+
+        const countShifts = (prof, zk) => SHIFT_FIELDS.reduce((acc, f) => acc + prof.z[zk][f].length, 0);
+
+        const limitOf = (prof, zk) => {
+
+          const v = prof.cantidad[zk];
+
+          if (v === null) return NaN;
+
+          return Number(v);
+
+        };
+
+
+
+        const updateSelectedCount = () => {
+
+          const totalSelected = stateMap.reduce((acc, [, set]) => acc + set.size, 0);
+
+          selectedCount.textContent = `Guardias colocadas en ${ZONES[currentZone].label}: ${totalSelected}`;
+
+
+
+          const sel = getSelectedProfile();
+
+          const limit = sel ? limitOf(sel, currentZone) : NaN;
+
+          const over = Number.isFinite(limit) && totalSelected > limit;
+
+          selectedCount.classList.toggle("over", over);
+
+          if (over) {
+
+            const extra = totalSelected - limit;
+
+            limitWarning.textContent =
+
+              "Tienes " + extra + (extra === 1 ? " guardia" : " guardias") +
+
+              " de más en " + ZONES[currentZone].label +
+
+              " (recomendadas: " + limit + "). Quita guardias para poder enviar.";
+
+            limitWarning.style.display = "block";
+
+          } else {
+
+            limitWarning.textContent = "";
+
+            limitWarning.style.display = "none";
+
+          }
+
+        };
+
+
+
+        const updateSubtitle = () => {
+
+          const prof = getSelectedProfile();
+
+          if (prof && prof.cantidad[currentZone] !== null) {
+
+            headerSubtitle.textContent = `Guardias recomendadas en ${ZONES[currentZone].label}: ${prof.cantidad[currentZone]}`;
+
+            headerSubtitle.style.display = "";
+
+          } else {
+
+            headerSubtitle.textContent = "";
+
+            headerSubtitle.style.display = "none";
+
+          }
+
+        };
+
+
+
+        // ---------- Ventana emergente ----------
+
+        const modalOverlay = document.getElementById("modalOverlay");
+
+        const modalTitle = document.getElementById("modalTitle");
+
+        const modalBody = document.getElementById("modalBody");
+
+        const modalClose = document.getElementById("modalClose");
+
+        const closeModal = () => modalOverlay.classList.remove("open");
+
+        const showModal = (title, items, footer) => {
+
+          modalTitle.textContent = title;
+
+          modalBody.textContent = "";
+
+          if (items && items.length) {
+
+            const ul = document.createElement("ul");
+
+            items.forEach((t) => {
+
+              const li = document.createElement("li");
+
+              li.textContent = t;
+
+              ul.appendChild(li);
+
+            });
+
+            modalBody.appendChild(ul);
+
+          }
+
+          if (footer) {
+
+            const p = document.createElement("p");
+
+            p.textContent = footer;
+
+            modalBody.appendChild(p);
+
+          }
+
+          modalOverlay.classList.add("open");
+
+          modalClose.focus();
+
+        };
+
+        modalClose.addEventListener("click", closeModal);
+
+        modalOverlay.addEventListener("click", (e) => {
+
+          if (e.target === modalOverlay) closeModal();
+
+        });
+
+        document.addEventListener("keydown", (e) => {
+
+          if (e.key === "Escape") closeModal();
+
+        });
+
+
+
+        // Guarda en el perfil (zona activa) lo que hay en los Set
+
+        const syncToProfile = () => {
+
+          const prof = getSelectedProfile();
+
+          if (!prof) return;
+
+          stateMap.forEach(([field, set]) => {
+
+            prof.z[currentZone][field] = Array.from(set).sort(numSort);
+
+          });
+
+          refreshDirtyMarks();
+
+        };
+
+
+
+        // Marca usuarios y zonas con cambios sin enviar
+
+        function refreshDirtyMarks() {
+
+          const dirtyNames = [];
+
+          profiles.forEach((prof, i) => {
+
+            const dirty = isDirty(prof);
+
+            if (dirty) {
+
+              const zonas = ZONE_KEYS.filter((zk) => isZoneDirty(prof, zk)).map((zk) => ZONES[zk].label);
+
+              dirtyNames.push(prof.nombre + " (" + zonas.join(" y ") + ")");
+
+            }
+
+            if (legendItems[i]) legendItems[i].classList.toggle("dirty", dirty);
+
+            if (userSelect.options[i]) {
+
+              userSelect.options[i].textContent = dirty ? prof.nombre + " •" : prof.nombre;
+
+            }
+
+          });
+
+
+
+          const sel = getSelectedProfile();
+
+          zoneButtons.forEach((btn) => {
+
+            btn.classList.toggle("dirty", !!sel && isZoneDirty(sel, btn.dataset.zone));
+
+          });
+
+
+
+          if (dirtyNames.length > 0) {
+
+            pendingInfo.textContent = "Sin enviar: " + dirtyNames.join(", ");
+
+            pendingInfo.style.display = "";
+
+          } else {
+
+            pendingInfo.textContent = "";
+
+            pendingInfo.style.display = "none";
+
+          }
+
+        }
+
+
+
+        // ---------- Selector y leyendas ----------
+
+        const legendItems = [];
+
+
+
+        if (profiles.length === 0) {
+
+          const emptyMsg = document.createElement("div");
+
+          emptyMsg.style.cssText = "font-size:0.8rem; color:#888; line-height:1.4;";
+
+          emptyMsg.textContent = rawDataString
+
+            ? "No se pudieron leer los usuarios. Datos recibidos (primeros 300 caracteres):"
+
+            : "No hay usuarios registrados.";
+
+          legendsContainer.appendChild(emptyMsg);
+
+          if (rawDataString) {
+
+            console.error("Datos recibidos sin usuarios válidos:", rawDataString);
+
+            const dump = document.createElement("div");
+
+            dump.style.cssText = "font-size:0.7rem; color:#b45309; word-break:break-all; line-height:1.3;";
+
+            dump.textContent = rawDataString.slice(0, 300);
+
+            legendsContainer.appendChild(dump);
+
+          }
+
+          const opt = document.createElement("option");
+
+          opt.textContent = "Sin usuarios";
+
+          userSelect.appendChild(opt);
+
+          userSelect.disabled = true;
+
+          submitBtn.disabled = true;
+
+          headerSubtitle.style.display = "none";
+
+        } else {
+
+          profiles.forEach((prof, idx) => {
+
+            const opt = document.createElement("option");
+
+            opt.value = String(idx);
+
+            opt.textContent = prof.nombre;
+
+            userSelect.appendChild(opt);
+
+
+
+            const item = document.createElement("div");
+
+            item.className = "legend-item";
+
+            item.tabIndex = 0;
+
+            item.setAttribute("role", "button");
+
+            const nameEl = document.createElement("span");
+
+            nameEl.textContent = prof.nombre;
+
+            const initEl = document.createElement("span");
+
+            initEl.style.cssText = "font-weight:700; color:#35364c;";
+
+            initEl.textContent = prof.iniciales;
+
+            item.appendChild(nameEl);
+
+            item.appendChild(initEl);
+
+            item.addEventListener("click", () => selectUser(idx));
+
+            item.addEventListener("keydown", (e) => {
+
+              if (e.key === "Enter" || e.key === " ") {
+
+                e.preventDefault();
+
+                selectUser(idx);
+
+              }
+
+            });
+
+            legendsContainer.appendChild(item);
+
+            legendItems.push(item);
+
+          });
+
+        }
+
+
+
+        userSelect.addEventListener("change", () => {
+
+          selectUser(Number(userSelect.value));
+
+        });
+
+
+
+        // ---------- Pintado de celdas ----------
+
+        const cellRegistry = new Map();
+
+
+
+        const paintPart = (el, field, activeSet, dayNumber) => {
+
+          el.querySelectorAll(".shift-badge").forEach((b) => b.remove());
+
+          el.classList.remove("has-active", "occupied-other", "blocked");
+
+          el.removeAttribute("title");
+
+
+
+          const selected = getSelectedProfile();
+
+          const hasSelectedActive = activeSet.has(dayNumber);
+
+          let hasOtherActive = false;
+
+
+
+          profiles.forEach((prof) => {
+
+            const isSelected = prof === selected;
+
+            const hasDay = isSelected ? activeSet.has(dayNumber) : prof.z[currentZone][field].includes(dayNumber);
+
+            if (!hasDay) return;
+
+            const badge = document.createElement("span");
+
+            badge.className = "shift-badge";
+
+            badge.textContent = prof.iniciales;
+
+            el.appendChild(badge);
+
+            if (!isSelected) hasOtherActive = true;
+
+          });
+
+
+
+          if (hasSelectedActive) el.classList.add("has-active");
+
+          else if (hasOtherActive) el.classList.add("occupied-other");
+
+
+
+          // Si el asesor seleccionado ya tiene esta guardia en la otra zona, queda bloqueada aquí
+
+          const oz = otherZoneOf(currentZone);
+
+          if (selected && !hasSelectedActive && selected.z[oz][field].includes(dayNumber)) {
+
+            el.classList.add("blocked");
+
+            el.title = selected.nombre + " ya tiene esta guardia en " + ZONES[oz].label;
+
+          }
+
+        };
+
+
+
+        const refreshCell = (ctx) => {
+
+          const { dayNumber, isNextMonth, dayPart, nightPart, centerBtn } = ctx;
+
+          paintPart(dayPart, isNextMonth ? "smgd" : "gd", isNextMonth ? activeNextDays : activeCurrentDays, dayNumber);
+
+          paintPart(nightPart, isNextMonth ? "smgn" : "gt", isNextMonth ? activeNextNights : activeCurrentNights, dayNumber);
+
+          if (centerBtn) {
+
+            paintPart(centerBtn, isNextMonth ? "gits" : "git", isNextMonth ? activeNextGitDays : activeCurrentGitDays, dayNumber);
+
+          }
+
+        };
+
+
+
+        const refreshAllCells = () => {
+
+          cellRegistry.forEach((ctx) => refreshCell(ctx));
+
+        };
+
+
+
+        // ---------- Estado del usuario seleccionado en la zona activa ----------
+
+        function loadUserState(index) {
+
+          stateMap.forEach(([, set]) => set.clear());
+
+          const prof = profiles[index];
+
+          if (prof) {
+
+            stateMap.forEach(([field, set]) => {
+
+              prof.z[currentZone][field].forEach((d) => set.add(d));
+
+            });
+
+          }
+
+        }
+
+
+
+        function selectUser(index) {
+
+          if (index < 0 || index >= profiles.length) return;
+
+          selectedIndex = index;
+
+          loadUserState(index);
+
+
+
+          userSelect.value = String(index);
+
+          legendItems.forEach((item, i) => {
+
+            item.classList.toggle("active", i === index);
+
+            if (i === index) item.setAttribute("aria-current", "true");
+
+            else item.removeAttribute("aria-current");
+
+          });
+
+
+
+          updateSubtitle();
+
+          refreshAllCells();
+
+          updateSelectedCount();
+
+          refreshDirtyMarks();
+
+          renderSubmitStateRef();
+
+        }
+
+
+
+        // ---------- Toggle de zona ----------
+
+        function selectZone(zk) {
+
+          if (!ZONES[zk] || zk === currentZone) return;
+
+          syncToProfile(); // guarda lo de la zona anterior antes de cambiar
+
+          currentZone = zk;
+
+          zoneButtons.forEach((btn) => {
+
+            const on = btn.dataset.zone === zk;
+
+            btn.classList.toggle("active", on);
+
+            btn.setAttribute("aria-pressed", String(on));
+
+          });
+
+          zoneChip.textContent = ZONES[zk].label;
+
+          if (selectedIndex >= 0) loadUserState(selectedIndex);
+
+          updateSubtitle();
+
+          refreshAllCells();
+
+          updateSelectedCount();
+
+          refreshDirtyMarks();
+
+        }
+
+        zoneButtons.forEach((btn) => {
+
+          btn.addEventListener("click", () => selectZone(btn.dataset.zone));
+
+        });
+
+
+
+        // Usuario por defecto: el logueado, o el primero
+
+        if (profiles.length > 0) {
+
+          const loggedId = "".trim();
+
+          let defaultIndex = loggedId ? profiles.findIndex((p) => p.id && p.id === loggedId) : -1;
+
+          if (defaultIndex < 0) defaultIndex = 0;
+
+          selectedIndex = defaultIndex;
+
+          loadUserState(defaultIndex);
+
+        }
+
+
+
+        // ---------- Estado del botón y envío ----------
+
+        // Una petición POST por asesor con cambios; cada una lleva ambas zonas.
+
+        const SUBMIT_LABEL = "Enviar Selección";
+
+        const pendingProfiles = () => profiles.filter((p) => isDirty(p));
+
+
+
+        // Zonas en las que el asesor supera las guardias recomendadas
+
+        const zonesOverLimit = (prof) =>
+
+          ZONE_KEYS.filter((zk) => {
+
+            const limit = limitOf(prof, zk);
+
+            return Number.isFinite(limit) && countShifts(prof, zk) > limit;
+
+          });
+
+
+
+        function renderSubmitState() {
+
+          const btnContent = submitBtn.querySelector("span");
+
+          if (profiles.length === 0) return;
+
+          const anySending = profiles.some((p) => p.status === "sending");
+
+          const anyOk = profiles.some((p) => p.status === "ok");
+
+          if (anySending) {
+
+            submitBtn.disabled = true;
+
+            btnContent.innerHTML = '<div class="spinner"></div>';
+
+          } else if (anyOk && pendingProfiles().length === 0) {
+
+            submitBtn.disabled = true;
+
+            btnContent.innerHTML = '<span class="success-checkmark">✓ ¡Enviado!</span>';
+
+          } else {
+
+            submitBtn.disabled = false;
+
+            btnContent.textContent = SUBMIT_LABEL;
+
+          }
+
+        }
+
+        renderSubmitStateRef = renderSubmitState;
+
+        if (profiles.length > 0) renderSubmitState();
+
+
+
+        const ENDPOINT_URL = "https://portal.crm.walcu.com/endpoints/famous-rising-victory/endpointcalendariogeneralmenuinteractivo";
+
+        const REQUEST_TIMEOUT_MS = 120000; // 2 minutos
+
+        const joinDays = (arr) => arr.slice().sort(numSort).join(",");
+
+
+
+        // Objeto que se envía: id + GDZR, GNZR, SMGDZR, SMGNZR, GITZR, GITSZR + lo mismo con VR
+
+        const buildPayload = (prof) => {
+
+          const payload = { id: prof.id };
+
+          ZONE_KEYS.forEach((zk) => {
+
+            SHIFT_FIELDS.forEach((f) => {
+
+              payload[OUT_NAME[f] + ZONES[zk].suffix] = joinDays(prof.z[zk][f]);
+
+            });
+
+          });
+
+          return payload;
+
+        };
+
+
+
+        async function sendProfile(prof) {
+
+          prof.status = "sending";
+
+          renderSubmitState();
+
+
+
+          const payload = buildPayload(prof);
+
+          const sentSnapshot = snapshotOf(prof);
+
+          const sentZones = {};
+
+          ZONE_KEYS.forEach((zk) => (sentZones[zk] = zoneSnapshot(prof, zk)));
+
+
+
+          const controller = new AbortController();
+
+          const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+
+
+
+          try {
+
+            const response = await fetch(ENDPOINT_URL, {
+
+              method: "POST",
+
+              headers: { "Content-Type": "application/json" },
+
+              body: JSON.stringify(payload),
+
+              signal: controller.signal,
+
+            });
+
+            clearTimeout(timeoutId);
+
+
+
+            // Solo cuenta como enviado cuando el servidor responde 200
+
+            if (response.status === 200) {
+
+              prof.saved = sentSnapshot;
+
+              prof.savedZones = sentZones;
+
+              prof.status = "ok";
+
+              setTimeout(() => {
+
+                if (prof.status === "ok") {
+
+                  prof.status = "idle";
+
+                  renderSubmitState();
+
+                }
+
+              }, 2500);
+
+              return { ok: true };
+
+            }
+
+            prof.status = "idle";
+
+            return { ok: false, msg: prof.nombre + ": código " + response.status };
+
+          } catch (error) {
+
+            clearTimeout(timeoutId);
+
+            console.error("Error en la petición POST (" + prof.nombre + "):", error);
+
+            prof.status = "idle";
+
+            return {
+
+              ok: false,
+
+              msg: prof.nombre + (error.name === "AbortError" ? ": el servidor no respondió en 2 minutos" : ": error de red"),
+
+            };
+
+          } finally {
+
+            refreshDirtyMarks();
+
+            renderSubmitState();
+
+          }
+
+        }
+
+
+
+        submitBtn.addEventListener("click", async function () {
+
+          syncToProfile();
+
+          let toSend = pendingProfiles().filter((p) => p.status !== "sending");
+
+
+
+          // Sin pendientes: se reenvía el asesor seleccionado
+
+          if (toSend.length === 0) {
+
+            const sel = getSelectedProfile();
+
+            if (!sel) {
+
+              showModal("No hay un usuario seleccionado.");
+
+              return;
+
+            }
+
+            if (sel.status === "sending") return;
+
+            toSend = [sel];
+
+          }
+
+
+
+          // Nadie puede enviar más guardias de las recomendadas en ninguna zona
+
+          const detalle = [];
+
+          toSend.forEach((p) => {
+
+            zonesOverLimit(p).forEach((zk) => {
+
+              detalle.push(
+
+                p.nombre + " posee más guardias de las que debería en " + ZONES[zk].label +
+
+                  " (colocadas: " + countShifts(p, zk) + ", recomendadas: " + limitOf(p, zk) + ")"
+
+              );
+
+            });
+
+          });
+
+          if (detalle.length) {
+
+            showModal("No se pueden enviar las guardias", detalle, "Modifica dichas guardias para poder enviar las guardias.");
+
+            return;
+
+          }
+
+
+
+          // Nadie puede tener la misma guardia en USE y en GVM
+
+          const repetidas = [];
+
+          toSend.forEach((p) => {
+
+            conflictsOf(p).forEach((c) => repetidas.push(p.nombre + ": " + c + " está en las dos zonas"));
+
+          });
+
+          if (repetidas.length) {
+
+            showModal("No se pueden enviar las guardias", repetidas, "Deja cada guardia solo en USE o solo en GVM.");
+
+            return;
+
+          }
+
+
+
+          const errors = [];
+
+          const withId = toSend.filter((p) => {
+
+            if (p.id) return true;
+
+            console.error("Asesor sin id en los datos recibidos:", p.raw, "Texto completo recibido:", rawDataString);
+
+            errors.push(
+
+              p.nombre + ": en los datos que recibe la página no viene su id. Campos que llegaron: " +
+
+                Object.keys(p.raw || {}).join(", ") + ". Agrega \"id\" al payload de este asesor."
+
+            );
+
+            return false;
+
+          });
+
+
+
+          const results = await Promise.all(withId.map(sendProfile));
+
+          results.forEach((r) => {
+
+            if (!r.ok) errors.push(r.msg);
+
+          });
+
+
+
+          if (errors.length) showModal("No se pudieron enviar las guardias de:", errors);
+
+        });
+
+
+
+        // ---------- Calendario ----------
+
+        const calendarEl = document.getElementById("calendar");
+
+        const now = new Date();
+
+        const currentMonthIndex = now.getMonth();
+
+        const currentYear = now.getFullYear();
+
+        let targetNextMonth = currentMonthIndex + 1;
+
+        let targetNextYear = currentYear;
+
+        if (targetNextMonth > 11) {
+
+          targetNextMonth = 0;
+
+          targetNextYear += 1;
+
+        }
+
+
+
+        let calendar = null;
+
+        try {
+
+          calendar = new FullCalendar.Calendar(calendarEl, {
+
+            initialView: "dayGridMonth",
+
+            locale: "es",
+
+            headerToolbar: { left: "title", center: "", right: "prev,next" },
+
+            fixedWeekCount: false,
+
+            height: "auto",
+
+            datesSet: function () {
+
+              updateSelectedCount();
+
+              const currentDate = calendar.getDate();
+
+              const cMonth = currentDate.getMonth();
+
+              const cYear = currentDate.getFullYear();
+
+              const prevButton = calendarEl.querySelector(".fc-prev-button");
+
+              const nextButton = calendarEl.querySelector(".fc-next-button");
+
+              if (prevButton) {
+
+                prevButton.style.display = cMonth === currentMonthIndex && cYear === currentYear ? "none" : "inline-block";
+
+              }
+
+              if (nextButton) {
+
+                nextButton.style.display = cMonth === targetNextMonth && cYear === targetNextYear ? "none" : "inline-block";
+
+              }
+
+            },
+
+            dayCellWillUnmount: function (info) {
+
+              cellRegistry.delete(info.el);
+
+            },
+
+            dayCellDidMount: function (info) {
+
+              const frame = info.el.querySelector(".fc-daygrid-day-frame");
+
+              if (!frame) return;
+
+
+
+              const cellDate = info.date;
+
+              const cellMonth = cellDate.getMonth();
+
+              const cellYear = cellDate.getFullYear();
+
+              const dayNumInt = cellDate.getDate();
+
+              const dayOfWeek = cellDate.getDay();
+
+
+
+              const isCurrentMonth = cellMonth === currentMonthIndex && cellYear === currentYear;
+
+              const isNextMonth = cellMonth === targetNextMonth && cellYear === targetNextYear;
+
+
+
+              // Mes actual completo y solo los primeros 5 días del siguiente
+
+              if (isNextMonth) {
+
+                if (dayNumInt > 5) return;
+
+              } else if (!isCurrentMonth) {
+
+                return;
+
+              }
+
+
+
+              const container = document.createElement("div");
+
+              container.className = "split-day-container";
+
+              const dayNumber = dayNumInt.toString();
+
+              info.el.setAttribute(isNextMonth ? "data-next-day" : "data-day", dayNumber);
+
+
+
+              const dayPart = document.createElement("div");
+
+              dayPart.className = "half-triangle day-shift";
+
+              dayPart.dataset.dayNum = dayNumber;
+
+
+
+              const nightPart = document.createElement("div");
+
+              nightPart.className = "half-triangle night-shift";
+
+              nightPart.dataset.dayNum = dayNumber;
+
+
+
+              const ctx = { dayNumber, isNextMonth, dayPart, nightPart, centerBtn: null };
+
+
+
+              const toggleDay = (set, field) => {
+
+                const prof = getSelectedProfile();
+
+                if (!prof) return;
+
+                if (set.has(dayNumber)) {
+
+                  set.delete(dayNumber); // quitar siempre se permite
+
+                } else {
+
+                  const oz = otherZoneOf(currentZone);
+
+                  if (prof.z[oz][field].includes(dayNumber)) {
+
+                    showModal(
+
+                      "No se puede colocar esta guardia",
+
+                      [prof.nombre + " ya tiene el " + SHIFT_LABEL[field] + " del día " + dayNumber + " (" + MONTH_OF[field] + ") en " + ZONES[oz].label + "."],
+
+                      "Quítala de " + ZONES[oz].label + " si quieres ponerla en " + ZONES[currentZone].label + "."
+
+                    );
+
+                    return;
+
+                  }
+
+                  set.add(dayNumber);
+
+                }
+
+                syncToProfile();
+
+                refreshAllCells();
+
+                updateSelectedCount();
+
+                renderSubmitStateRef();
+
+              };
+
+
+
+              dayPart.addEventListener("click", (e) => {
+
+                e.stopPropagation();
+
+                toggleDay(isNextMonth ? activeNextDays : activeCurrentDays, isNextMonth ? "smgd" : "gd");
+
+              });
+
+              nightPart.addEventListener("click", (e) => {
+
+                e.stopPropagation();
+
+                toggleDay(isNextMonth ? activeNextNights : activeCurrentNights, isNextMonth ? "smgn" : "gt");
+
+              });
+
+
+
+              container.appendChild(dayPart);
+
+              container.appendChild(nightPart);
+
+
+
+              // Botón central para sábados (6) y domingos (0)
+
+              if (dayOfWeek === 0 || dayOfWeek === 6) {
+
+                const centerBtn = document.createElement("button");
+
+                centerBtn.className = "weekend-center-btn";
+
+                centerBtn.dataset.dayNum = dayNumber;
+
+                ctx.centerBtn = centerBtn;
+
+                centerBtn.addEventListener("click", (e) => {
+
+                  e.stopPropagation();
+
+                  toggleDay(isNextMonth ? activeNextGitDays : activeCurrentGitDays, isNextMonth ? "gits" : "git");
+
+                });
+
+                container.appendChild(centerBtn);
+
+              }
+
+
+
+              frame.insertBefore(container, frame.firstChild);
+
+              cellRegistry.set(info.el, ctx);
+
+              refreshCell(ctx);
+
+            },
+
+          });
+
+          calendar.render();
+
+        } catch (err) {
+
+          console.error("No se pudo mostrar el calendario:", err);
+
+          calendarEl.textContent = "No se pudo cargar el calendario. Recarga la página.";
+
+        }
+
+
+
+        if (profiles.length > 0) selectUser(selectedIndex);
+
+        else updateSelectedCount();
+
+      });
+
+    </script>
+
+  </body>
+
+</html>
